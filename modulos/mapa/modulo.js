@@ -184,7 +184,7 @@ export async function montar(raiz, ctx) {
     if (w === W && h === H && d === dpr && !primera) return;
     W = w; H = h; dpr = d;
     esc = limitar(dpr, 2, 2.5);
-    alto = limitar(H * .88 / (W / 2), .35, 1.4);
+    alto = limitar(H * .88 / (W / 2), .35, W < 600 ? 2.2 : 1.4); // en un celular vertical se estira para llenar la pantalla
     lienzos.style.width = W + 'px'; lienzos.style.height = H + REGLA + 'px';
     c2.width = Math.round(W * dpr); c2.height = Math.round((H + REGLA) * dpr); c2.style.width = W + 'px'; c2.style.height = H + REGLA + 'px';
     cGL.width = Math.round(W * esc); cGL.height = Math.round(H * esc); cGL.style.width = W + 'px'; cGL.style.height = H + 'px';
@@ -271,7 +271,7 @@ export async function montar(raiz, ctx) {
     gl.useProgram(prog2); gl.bindVertexArray(vao2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     // La exposición se ajusta a lo ya dibujado: no cambia el brillo mientras se completa.
     const media = suma * esc / (cGL.width * cGL.height);
-    gl.uniform1f(u2.uK, Math.min(1.1, .5 / Math.max(media, 1e-6))); gl.uniform1i(u2.uT, 0); const claro = C === TEMAS.claro; gl.uniform1f(u2.uClaro, claro ? 1 : 0);
+    gl.uniform1f(u2.uK, Math.min(1.1, .5 * Math.max(1, alto / 1.15) / Math.max(media, 1e-6))); gl.uniform1i(u2.uT, 0); const claro = C === TEMAS.claro; gl.uniform1f(u2.uClaro, claro ? 1 : 0);
     const halo = !claro && (lote > 6000 || hecho >= lista.n); // en un equipo lento, solo al terminar
     gl.uniform1f(u2.uHalo, halo ? 1 : 0); if (halo) gl.generateMipmap(gl.TEXTURE_2D);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
