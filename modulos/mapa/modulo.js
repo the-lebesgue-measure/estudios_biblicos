@@ -18,7 +18,7 @@ const VS = `#version 300 es
 precision highp float;
 in vec3 aPata;             // pie del arco, el otro extremo y peso según los votos
 uniform vec2 uCam;         // borde izquierdo: parte entera y fracción
-uniform float uTotal; uniform vec2 uVer; // vista en mundo: ancho y alto
+uniform float uY, uTotal; uniform vec2 uVer; // vista en mundo: borde inferior, ancho y alto
 uniform vec3 uPal[${PALETA.length}];
 out vec4 vCol;
 void main(){
@@ -28,11 +28,12 @@ void main(){
   float a=s>0.?-rel-m:rel-uVer.x-m, b=s>0.?uVer.x-rel+m:rel+m;
   a=clamp(a,0.,r); b=clamp(b,0.,r);
   // Curva con u = tan(ángulo/2), sin asin ni sin: en muchos móviles son imprecisos y con zoom desplazan la línea.
-  float u0=sqrt(a/(D-a)), u1=sqrt(b/(D-b)), yt=uVer.y+n;
+  float u0=sqrt(a/(D-a)), u1=sqrt(b/(D-b)), yb=uY-n, yt=uY+uVer.y+n;
+  if(yb>=r) u1=0.; else if(yb>0.) u0=max(u0,yb/(r+sqrt((r-yb)*(r+yb))));
   if(yt<r) u1=min(u1,yt/(r+sqrt((r-yt)*(r+yt))));
   float u=mix(u0,u1,float(gl_VertexID)/${SEG}.), q=1.+u*u;
   gl_Position = u1<=u0 ? vec4(2.,2.,2.,1.) :
-    vec4((rel+s*D*u*u/q)/uVer.x*2.-1.,D*u/q/uVer.y*2.-1.,0.,1.);
+    vec4((rel+s*D*u*u/q)/uVer.x*2.-1.,(D*u/q-uY)/uVer.y*2.-1.,0.,1.);
   float c=clamp(pow(D/uTotal,.8),0.,1.)*${ULT}.; int i=int(min(c,${ULT - 1}.));
   vCol=vec4(mix(uPal[i],uPal[i+1],c-float(i)),1.)*aPata.z/16.;
 }`;
@@ -96,7 +97,9 @@ export async function montar(raiz, ctx) {
     bot('Ver toda la Biblia', 'M2 15a8 8 0 0 1 16 0M2 15h16', () => { elegir(null); irATodo(); }),
     bot('Qué es este mapa', 'M10 9v6M10 5.2v.1', () => elegir({t: 'info'})));
   const ficha = el('section', {className: 'ficha', hidden: true, 'aria-label': 'Detalle'});
-  raiz.append(lienzos, barra, zoom, ficha);
+  const bajar = el('button', {type: 'button', className: 'bajar', hidden: true, onclick: () => volar(cam.x, cam.x + W / cam.s)});
+  bajar.append(icono('M10 4v12M5 11l5 5 5-5'), 'Bajar a los versículos');
+  raiz.append(lienzos, barra, zoom, bajar, ficha);
   const g2 = c2.getContext('2d');
   // Tema: el que resuelva light-dark() aquí dentro, así sigue al de la página y al del sistema.
   const sonda = el('i', {className: 'sonda', hidden: true}); raiz.append(sonda);
@@ -163,14 +166,18 @@ export async function montar(raiz, ctx) {
 
   // ---------- Vista ----------
   let W = 300, H = 300, dpr = 1, esc = 1, alto = 1; // alto = estirado vertical de los arcos
-  // Los pies de los arcos están siempre sobre la franja: el mapa se acerca y se mueve a lo ancho, no a lo alto.
-  const cam = {x: 0, s: 1};
+  // cam.y: a qué altura está el borde de la franja. La franja va unida a la base de los arcos: al subir, sale de la vista con ella,
+  // y así nunca hay versículos debajo de una línea cortada a media altura.
+  const cam = {x: 0, y: 0, s: 1};
   const sy = () => cam.s * alto;
+  const base = () => H + cam.y * sy();  // línea base de los arcos en pantalla
   const sMin = () => (W - 24) / N;
   function sujetar() {
     cam.s = limitar(cam.s, sMin(), SXMAX);
     const vw = W / cam.s, m = Math.min(12 / sMin(), W * .5 / cam.s);
     cam.x = vw >= N + 2 * m - 1e-6 ? (N - vw) / 2 : limitar(cam.x, -m, N + m - vw);
+    cam.y = limitar(cam.y, 0, Math.max(0, N / 2 * 1.04 - H / sy()));
+    if (cam.y * sy() < 1) cam.y = 0;
   }
   function medir(primera) {
     const R = raiz.getBoundingClientRect(), f = ficha.hidden ? null : ficha.getBoundingClientRect();
@@ -178,16 +185,17 @@ export async function montar(raiz, ctx) {
     const entera = !primera && cam.s <= sMin() * 1.001;
     const w = Math.max(120, Math.round(R.width - (lado ? f.width : 0))), h = Math.max(60, Math.round(R.height - (f && !lado ? f.height : 0) - REGLA));
     zoom.hidden = !!f && !lado; zoom.style.right = (lado ? f.width + 12 : 12) + 'px';
-    const centro = cam.x + W / 2 / cam.s;
+    const centro = cam.x + W / 2 / cam.s, medio = cam.y && cam.y + H / 2 / sy();
     const d = Math.min(devicePixelRatio || 1, 3);
     if (w === W && h === H && d === dpr && !primera) return;
     W = w; H = h; dpr = d;
     esc = limitar(dpr, 2, 2.5);
     alto = limitar(H * .88 / (W / 2), .35, W < 600 ? 2.2 : 1.4); // en un celular vertical se estira para llenar la pantalla
+    bajar.style.left = W / 2 + 'px'; bajar.style.top = H + REGLA - 60 + 'px';
     lienzos.style.width = W + 'px'; lienzos.style.height = H + REGLA + 'px';
     c2.width = Math.round(W * dpr); c2.height = Math.round((H + REGLA) * dpr); c2.style.width = W + 'px'; c2.style.height = H + REGLA + 'px';
-    cGL.width = Math.round(W * esc); cGL.height = Math.round(H * esc); cGL.style.width = W + 'px'; cGL.style.height = H + 'px';
-    if (primera || entera) { cam.s = sMin(); cam.x = 0; } else { cam.s = Math.max(cam.s, sMin()); cam.x = centro - W / 2 / cam.s; }
+    cGL.width = Math.round(W * esc); cGL.height = Math.round((H + REGLA) * esc); cGL.style.width = W + 'px'; cGL.style.height = H + REGLA + 'px';
+    if (primera || entera) { cam.s = sMin(); cam.x = cam.y = 0; } else { cam.s = Math.max(cam.s, sMin()); cam.x = centro - W / 2 / cam.s; cam.y = medio && medio - H / 2 / sy(); }
     sujetar();
     if (gl) crearDestino();
     mover();
@@ -210,7 +218,7 @@ export async function montar(raiz, ctx) {
       return p;
     };
     prog = programa(VS, FS); prog2 = programa(VS2, FS2);
-    for (const k of ['uCam', 'uVer', 'uPal', 'uTotal']) u[k] = g.getUniformLocation(prog, k);
+    for (const k of ['uCam', 'uY', 'uVer', 'uPal', 'uTotal']) u[k] = g.getUniformLocation(prog, k);
     for (const k of ['uT', 'uK', 'uHalo', 'uClaro']) u2[k] = g.getUniformLocation(prog2, k);
     vao = g.createVertexArray(); vao2 = g.createVertexArray(); g.bindVertexArray(vao);
     buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, patas.byteLength, g.DYNAMIC_DRAW);
@@ -230,7 +238,7 @@ export async function montar(raiz, ctx) {
   }
   // Recoge medios arcos visibles desde la posición «hecho» de la lista, hasta llenar el lote.
   function recoger(max) {
-    const x0 = cam.x - .5, x1 = x0 + W / cam.s, y1 = H / sy(), tope = y1 * alto, ids = lista.id, n = lista.n;
+    const x0 = cam.x - .5, x1 = x0 + W / cam.s, y0 = Math.max(0, cam.y - REGLA / sy()), y1 = cam.y + H / sy(), tope = (y1 - y0) * alto, ids = lista.id, n = lista.n;
     let k = 0, i = hecho;
     for (; i < n && k < max - 1; i++) {
       const id = ids[i]; let a = A[id], b = B[id];
@@ -238,11 +246,13 @@ export async function montar(raiz, ctx) {
       if (a > b) { const t = a; a = b; b = t; }
       if (b < x0 || a > x1) continue;
       const r = (b - a) / 2, c = a + r;
+      if (r <= y0) continue;
       for (let lado = 0; lado < 2; lado++) {
         const lo = lado ? c : a, hi = lado ? b : c;
         if (hi < x0 || lo > x1) continue;
         // Distancia horizontal al centro: la curva sube al acercarse a él.
-        const lejos = Math.min(r, lado ? x1 - c : c - x0);
+        const lejos = Math.min(r, lado ? x1 - c : c - x0), cerca = Math.max(0, lado ? x0 - c : c - x1);
+        if (r * r - cerca * cerca < y0 * y0) continue;
         if (r > y1 && r * r - lejos * lejos > y1 * y1) continue;
         const p = peso[id];
         patas[4 * k] = lado ? b : a; patas[4 * k + 1] = lado ? a : b; patas[4 * k + 2] = p; k++;
@@ -261,14 +271,14 @@ export async function montar(raiz, ctx) {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, patas, 0, 4 * k);
       const x = cam.x - .5, e = Math.floor(x);
       gl.uniform2f(u.uCam, e, x - e); gl.uniform1f(u.uTotal, N);
-      gl.uniform2f(u.uVer, W / cam.s, H / sy()); gl.uniform3fv(u.uPal, C.pal.flat());
+      gl.uniform1f(u.uY, cam.y - REGLA / sy()); gl.uniform2f(u.uVer, W / cam.s, (H + REGLA) / sy()); gl.uniform3fv(u.uPal, C.pal.flat());
       gl.enable(gl.BLEND); gl.drawArraysInstanced(gl.LINE_STRIP, 0, SEG + 1, k); gl.disable(gl.BLEND);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(prog2); gl.bindVertexArray(vao2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     // La exposición se ajusta a lo ya dibujado: no cambia el brillo mientras se completa.
-    const media = suma * esc / (cGL.width * cGL.height);
-    gl.uniform1f(u2.uK, Math.min(1.1, .5 * Math.max(1, alto / 1.15) / Math.max(media, 1e-6))); gl.uniform1i(u2.uT, 0); const claro = C === TEMAS.claro; gl.uniform1f(u2.uClaro, claro ? 1 : 0);
+    const media = suma / (W * Math.min(base(), H + REGLA) * esc);
+    gl.uniform1f(u2.uK, Math.min(1.1, .5 * Math.max(1, alto / 1.15) * (1 + .9 * Math.min(1, (base() - H) / H)) / Math.max(media, 1e-6))); gl.uniform1i(u2.uT, 0); const claro = C === TEMAS.claro; gl.uniform1f(u2.uClaro, claro ? 1 : 0);
     const halo = !claro && (lote > 6000 || hecho >= lista.n); // en un equipo lento, solo al terminar
     gl.uniform1f(u2.uHalo, halo ? 1 : 0); if (halo) gl.generateMipmap(gl.TEXTURE_2D);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -277,16 +287,18 @@ export async function montar(raiz, ctx) {
   // ---------- Arcos sueltos y regla, en 2D ----------
   function trazar(a, b) {
     if (a > b) [a, b] = [b, a];
-    const D = b - a, r = D / 2, x0 = cam.x - .5, x1 = x0 + W / cam.s, y1 = H / sy();
+    const D = b - a, r = D / 2, x0 = cam.x - .5, x1 = x0 + W / cam.s, y0 = cam.y - REGLA / sy(), y1 = cam.y + H / sy(), yb = base();
+    if (r <= y0) return;
     for (const [pie, s] of [[a, 1], [b, -1]]) {
       const ini = limitar(s > 0 ? x0 - pie : pie - x1, 0, r), fin = limitar(s > 0 ? x1 - pie : pie - x0, 0, r);
-      const u0 = Math.sqrt(ini / (D - ini));
+      let u0 = Math.sqrt(ini / (D - ini));
+      if (y0 > 0) u0 = Math.max(u0, y0 / (r + Math.sqrt((r - y0) * (r + y0))));
       let u1 = Math.sqrt(fin / (D - fin));
       if (y1 < r) u1 = Math.min(u1, y1 / (r + Math.sqrt((r - y1) * (r + y1))));
       if (u1 <= u0) continue;
       for (let i = 0; i <= 40; i++) {
         const u = u0 + (u1 - u0) * i / 40, q = 1 + u * u;
-        const x = (pie - x0 + s * D * u * u / q) * cam.s, y = H - D * u / q * sy();
+        const x = (pie - x0 + s * D * u * u / q) * cam.s, y = yb - D * u / q * sy();
         i ? g2.lineTo(x, y) : g2.moveTo(x, y);
       }
     }
@@ -295,7 +307,7 @@ export async function montar(raiz, ctx) {
     if (!foco) return;
     const ver = foco.t === 'verso' ? foco.refs : foco.t === 'arco' ? [foco.id] : null;
     if (!ver) return;
-    g2.save(); g2.beginPath(); g2.rect(0, 0, W, H); g2.clip(); g2.lineJoin = 'round';
+    g2.save(); g2.beginPath(); g2.rect(0, 0, W, base()); g2.clip(); g2.lineJoin = 'round';
     g2.lineCap = 'round';
     const fino = foco.t === 'arco' ? 2 : ver.length > 120 ? .8 : 1.2;
     for (const [ancho, alfa] of ver.length > 400 ? [[fino, .8]] : [[fino * 7, .07], [fino * 3, .14], [fino, .95]]) {
@@ -386,7 +398,9 @@ export async function montar(raiz, ctx) {
       for (let i = 0; i < n; i++) { const id = lista.id[i]; if (A[id] === B[id]) continue; g2.beginPath(); trazar(A[id], B[id]); g2.strokeStyle = color(Math.abs(A[id] - B[id]), N, C.pal); g2.stroke(); }
       g2.globalAlpha = 1;
     }
-    sueltos(); regla();
+    sueltos();
+    bajar.hidden = base() < H + REGLA - 24;
+    if (base() < H + REGLA) { g2.save(); g2.translate(0, base() - H); regla(); g2.restore(); }
   }
 
   // ---------- Bucle ----------
@@ -399,20 +413,21 @@ export async function montar(raiz, ctx) {
     if (dt > 45 && dt < 1000) lote = Math.max(5000, lote * .75); else if (dt < 22) lote = Math.min(140000, lote * 1.15);
     if (vuelo) vuelo(t);
     else if (vel) {
-      const f = Math.min(dt, 50); cam.x -= vel.x * f / cam.s;
-      vel.x *= Math.exp(-f / 260); sujetar(); sucio = true;
-      if (Math.abs(vel.x) < .02) vel = null;
+      const f = Math.min(dt, 50); cam.x -= vel.x * f / cam.s; cam.y += vel.y * f / sy();
+      const k = Math.exp(-f / 260); vel.x *= k; vel.y *= k; sujetar(); sucio = true;
+      if (Math.hypot(vel.x, vel.y) < .02) vel = null;
     }
     if (sucio) { planos(); if (gl) dibujarLote(true); sucio = false; }
     else if (gl && hecho < lista.n) dibujarLote(false);
     if (vuelo || vel || (gl && hecho < lista.n)) pedir();
   }
-  function volar(x0, x1) { // lleva la vista a los versículos [x0, x1]
-    const s1 = limitar(W / (x1 - x0), sMin(), SXMAX), c1 = (x0 + x1) / 2, s0 = cam.s, c0 = cam.x + W / 2 / s0;
+  function volar(x0, x1, y = 0) { // lleva la vista a los versículos [x0, x1], a la altura y
+    const s1 = limitar(W / (x1 - x0), sMin(), SXMAX), c1 = (x0 + x1) / 2, s0 = cam.s, c0 = cam.x + W / 2 / s0,
+      mitad = s => H / 2 / (s * alto), m0 = cam.y + mitad(s0), m1 = y + mitad(s1);
     vel = null;
     const poner = k => {
       const s = s0 * (s1 / s0) ** k, d = 1 / s0 - 1 / s1, p = Math.abs(s1 / s0 - 1) < .02 ? k : (1 / s0 - 1 / s) / d;
-      cam.s = s; cam.x = c0 + (c1 - c0) * p - W / 2 / s; sujetar(); sucio = true;
+      cam.s = s; cam.x = c0 + (c1 - c0) * p - W / 2 / s; cam.y = m0 + (m1 - m0) * p - mitad(s); sujetar(); sucio = true;
     };
     if (quieto) { vuelo = null; poner(1); return pedir(); }
     const dura = 350 + 90 * Math.abs(Math.log2(s1 / s0)); let t0 = 0;
@@ -422,15 +437,17 @@ export async function montar(raiz, ctx) {
   const irATodo = () => volar(-1, N * 1.2);
   const irA = (o, aire = .06) => { const m = Math.max(1, o.n * aire); volar(o.ini - m, o.ini + o.n + m); };
   const irVerso = v => volar(v + .5 - W / 36, v + .5 + W / 36);
-  function acercarEn(f, px) {
-    const wx = aMundo(px);
-    cam.s = limitar(cam.s * f, sMin(), SXMAX); cam.x = wx - px / cam.s; sujetar(); mover();
+  function acercarEn(f, px, py) {
+    // Al pellizcar junto a la franja, la base se queda quieta; más arriba, el zoom va adonde están los dedos.
+    if (py > H * .8 && !cam.y) py = H;
+    const wx = aMundo(px), wy = (base() - py) / sy();
+    cam.s = limitar(cam.s * f, sMin(), SXMAX); cam.x = wx - px / cam.s; cam.y = wy - (H - py) / sy(); sujetar(); mover();
   }
   function acercar(f) {
     // Con algo elegido a la vista, el zoom de los botones va hacia ello.
     let c = aMundo(W / 2);
     if (foco && f > 1) { const v = foco.t === 'verso' ? foco.v + .5 : foco.t === 'libro' ? L[foco.l].ini + L[foco.l].n / 2 : foco.t === 'cap' ? foco.c.ini + foco.c.n / 2 : c; if (aX(v) > 0 && aX(v) < W) c = v; }
-    const m = W / 2 / limitar(cam.s * f, sMin(), SXMAX); volar(c - m, c + m);
+    const m = W / 2 / limitar(cam.s * f, sMin(), SXMAX), s1 = W / 2 / m; volar(c - m, c + m, cam.y && Math.max(0, cam.y + H / 2 / sy() - H / 2 / (s1 * alto)));
   }
 
   // ---------- Elección ----------
@@ -495,7 +512,7 @@ export async function montar(raiz, ctx) {
       cuerpo = [el('p', {textContent: `La línea de abajo es la Biblia entera, de Génesis a Apocalipsis, con sus ${miles(N)} versículos. Cada arco une dos pasajes que se relacionan: son ${miles(nRef)} referencias y están todas.`}),
         el('div', {className: 'escala', style: `background:linear-gradient(90deg,${PALETA.map((_, i) => (i / ULT) ** 1.25).map(x => color(x, 1, C.pal)).join()})`}),
         el('div', {className: 'extremos'}, el('span', {textContent: 'Pasajes cercanos'}), el('span', {textContent: 'Pasajes lejanos'})),
-        el('ul', {}, el('li', {textContent: 'Pellizca o usa los botones para acercarte, y arrastra para moverte.'}), el('li', {textContent: 'Toca una línea para ver qué dos pasajes une.'}),
+        el('ul', {}, el('li', {textContent: 'Pellizca donde quieras acercarte, también en lo alto de los arcos, y arrastra para moverte. «Bajar a los versículos» te devuelve a la base.'}), el('li', {textContent: 'Toca una línea para ver qué dos pasajes une.'}),
           el('li', {textContent: 'Toca la franja de abajo para elegir un libro. Más de cerca eliges capítulos, y después versículos.'}),
           el('li', {textContent: 'De lejos, las barras de abajo indican cuántos versículos tiene cada capítulo. De cerca, cuántas referencias tiene cada versículo.'})),
         el('p', {textContent: 'Los votos son de los lectores de OpenBible.info. Cuantos más tiene una referencia, más marcada se ve su línea. Con pocos votos, o con votos negativos, la relación es más dudosa.'}),
@@ -507,7 +524,7 @@ export async function montar(raiz, ctx) {
 
   // ---------- Tocar ----------
   function tocar(px, py) {
-    if (py > H - 6) {
+    if (py > base() - 6) {
       const v = Math.floor(aMundo(px)); if (v < 0 || v >= N) return;
       const c = capDe(v);
       if (cam.s >= 6) return elegir(verso(v));
@@ -515,7 +532,7 @@ export async function montar(raiz, ctx) {
       return elegir({t: 'libro', l: c.l});
     }
     // El arco más votado de los que pasan cerca del dedo.
-    const ids = foco?.t === 'verso' ? foco.refs : lista.id, x = aMundo(px) - .5, y = (H - py) / sy();
+    const ids = foco?.t === 'verso' ? foco.refs : lista.id, x = aMundo(px) - .5, y = (base() - py) / sy();
     let mejor = -1, pt = -1e9;
     const ex = cam.s, ey = sy();
     for (let i = 0; i < ids.length; i++) {
@@ -542,15 +559,17 @@ export async function montar(raiz, ctx) {
     if (dedos.size === 1) {
       if (gesto.toque && Math.hypot(p[0] - gesto.x, p[1] - gesto.y) < 8) return;
       gesto.toque = false;
-      cam.x -= (p[0] - a[0]) / cam.s; sujetar();
+      // Un arrastre horizontal no cambia la altura aunque el dedo tiemble.
+      gesto.recto ??= Math.abs(p[0] - gesto.x) > 2 * Math.abs(p[1] - gesto.y);
+      cam.x -= (p[0] - a[0]) / cam.s; if (!gesto.recto) cam.y += (p[1] - a[1]) / sy(); sujetar();
       gesto.h.push([e.timeStamp, ...p]); if (gesto.h.length > 6) gesto.h.shift();
       dedos.set(e.pointerId, p); mover();
     } else if (dedos.size === 2) {
       const o = [...dedos].find(([k]) => k !== e.pointerId)[1];
       const d0 = Math.hypot(a[0] - o[0], a[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]);
-      cam.x -= (p[0] - a[0]) / 2 / cam.s;
+      cam.x -= (p[0] - a[0]) / 2 / cam.s; if (cam.y) cam.y = Math.max(0, cam.y + (p[1] - a[1]) / 2 / sy());
       dedos.set(e.pointerId, p); gesto.h.length = 0;
-      acercarEn(limitar(d1 / Math.max(d0, 10), .5, 2), (p[0] + o[0]) / 2);
+      acercarEn(limitar(d1 / Math.max(d0, 10), .5, 2), (p[0] + o[0]) / 2, (p[1] + o[1]) / 2);
     }
   });
   const soltar = e => {
@@ -561,7 +580,7 @@ export async function montar(raiz, ctx) {
     if (e.type === 'pointercancel') return;
     if (g.toque) return tocar(g.x, g.y);
     const a = g.h[0], b = g.h.at(-1);
-    if (!quieto && a && b[0] - a[0] > 10 && e.timeStamp - b[0] < 60) { vel = {x: (b[1] - a[1]) / (b[0] - a[0])}; pedir(); }
+    if (!quieto && a && b[0] - a[0] > 10 && e.timeStamp - b[0] < 60) { vel = {x: (b[1] - a[1]) / (b[0] - a[0]), y: g.recto ? 0 : (b[2] - a[2]) / (b[0] - a[0])}; pedir(); }
   };
   // Sin esto, el clic que el navegador añade al toque caería en la ficha que se acaba de abrir.
   oir(lienzos, 'touchend', e => { if (e.cancelable) e.preventDefault(); }, {passive: false});
@@ -570,11 +589,11 @@ export async function montar(raiz, ctx) {
     e.preventDefault(); vuelo = vel = null;
     const p = local(e), k = e.deltaMode === 1 ? 18 : 1;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { cam.x += e.deltaX * k / cam.s; sujetar(); mover(); }
-    else acercarEn(Math.exp(-limitar(e.deltaY * k, -240, 240) * (e.ctrlKey ? .01 : .0025)), p[0]);
+    else acercarEn(Math.exp(-limitar(e.deltaY * k, -240, 240) * (e.ctrlKey ? .01 : .0025)), p[0], p[1]);
   }, {passive: false});
   oir(lienzos, 'keydown', e => {
     const paso = W * .15;
-    const f = {ArrowLeft: () => cam.x -= paso / cam.s, ArrowRight: () => cam.x += paso / cam.s,
+    const f = {ArrowLeft: () => cam.x -= paso / cam.s, ArrowRight: () => cam.x += paso / cam.s, ArrowUp: () => cam.y += paso / sy(), ArrowDown: () => cam.y -= paso / sy(),
       '+': () => acercar(2), '=': () => acercar(2), '-': () => acercar(.5), '0': irATodo, Escape: () => elegir(null), Enter: () => tocar(W / 2, H + 5)}[e.key];
     if (!f || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); f(); sujetar(); mover();
