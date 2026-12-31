@@ -25,9 +25,13 @@ async function abrirLlave(clave) {
   return crypto.subtle.importKey('raw', cruda, 'AES-GCM', false, ['decrypt']);
 }
 
-async function leer(id, k = llave) {
+async function descifrar(id, k = llave) {
   const b = new Uint8Array(await (await traer('datos/' + id, 'no-cache')).arrayBuffer());
-  const claro = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: txt(id)}, k, b.subarray(12));
+  return crypto.subtle.decrypt({name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: txt(id)}, k, b.subarray(12));
+}
+
+async function leer(id, k = llave) {
+  const claro = await descifrar(id, k);
   return new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 }
 
@@ -58,9 +62,33 @@ const enlaceCap = (l, c) => `#${l.id}-${c[0]}`;
 const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const libros = () => indice.flatMap(g => g.libros);
 
+function botonPdf(c, corto) {
+  if (!c[5]) return '';
+  const [id, archivo, kb] = c[5];
+  const normal = corto ? 'PDF' : `Descargar PDF (${kb} KB)`;
+  const b = el('button', {type: 'button', className: 'pdf', textContent: normal, title: archivo});
+  if (corto) b.setAttribute('aria-label', 'Descargar PDF de ' + c[2]);
+  b.onclick = async () => {
+    b.disabled = true;
+    b.textContent = corto ? '…' : 'Descargando…';
+    try {
+      const url = URL.createObjectURL(new Blob([await descifrar(id)], {type: 'application/pdf'}));
+      const a = el('a', {href: url, download: archivo});
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      b.textContent = normal;
+    } catch (e) {
+      console.error(e);
+      b.textContent = corto ? 'Reintentar' : 'No se pudo descargar. Reintentar';
+    }
+    b.disabled = false;
+  };
+  return b;
+}
+
 function listaCaps(pares) {
   return el('ul', {className: 'caps'}, ...pares.map(([l, c]) =>
-    el('li', {}, el('a', {href: enlaceCap(l, c)}, c[2] + (c[3] ? '. ' + c[3] : ''), el('span', {textContent: c[4]})))));
+    el('li', {}, el('a', {href: enlaceCap(l, c)}, c[2] + (c[3] ? '. ' + c[3] : ''), el('span', {textContent: c[4]})), botonPdf(c, true))));
 }
 
 function verInicio() {
@@ -75,7 +103,7 @@ function verInicio() {
     res.replaceChildren();
     if (!q.length) return;
     const hay = libros().flatMap(l => l.caps.map(c => [l, c])).filter(([, c]) => {
-      const palabras = sinTildes(c.slice(2).join(' ')).split(/[^\p{L}\p{N}]+/u);
+      const palabras = sinTildes(c.slice(2, 5).join(' ')).split(/[^\p{L}\p{N}]+/u);
       return q.every(x => palabras.some(p => /^\d+$/.test(x) ? p === x : p.startsWith(x)));
     });
     res.append(el('p', {className: 'ui', textContent: hay.length > 60 ? `${hay.length} capítulos. Se muestran 60.` : hay.length === 1 ? '1 capítulo' : `${hay.length} capítulos`}),
@@ -127,7 +155,7 @@ async function verCapitulo(l, c) {
     ap.after(d);
     while (d.nextSibling) d.append(d.nextSibling);
   }
-  vista.replaceChildren(pasos(l, c), art, pasos(l, c));
+  vista.replaceChildren(pasos(l, c), botonPdf(c), art, pasos(l, c));
 }
 
 function ruta() {

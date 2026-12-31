@@ -25,7 +25,7 @@ header a{color:#fff;text-decoration:none;font-weight:600;padding:10px 0}header b
 #vista p{margin:0 0 12px}
 .libros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0;list-style:none}
 .libros a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 12px;background:var(--caja);border-radius:8px;text-decoration:none}.libros span{color:var(--suave);font-size:14px}
-.caps{list-style:none;padding:0;margin:0}.caps li{border-bottom:1px solid var(--linea)}.caps a{display:block;padding:12px 0;text-decoration:none}.caps span{display:block;color:var(--suave);font-size:15px;line-height:1.4}
+.caps{list-style:none;padding:0;margin:0}.caps li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--linea)}.caps a{display:block;flex:1;min-width:0;padding:12px 0;text-decoration:none}.caps span{display:block;color:var(--suave);font-size:15px;line-height:1.4}
 .pasos{display:flex;justify-content:space-between;gap:12px;margin:18px 0;font-size:15px}.pasos a{padding:10px 0}
 .estudio{overflow-wrap:break-word}
 .sub{font-size:20px;color:var(--vino);margin-bottom:12px}
@@ -40,3 +40,4 @@ sup{font-size:.68em;color:var(--vino);line-height:0}
 .rot{border:1px solid;border-radius:8px;padding:10px 14px;margin:0 0 20px;font-size:16px;color:light-dark(#1d5c3a,#8fd3ac)}.rot.catolica{color:light-dark(#173f6b,#9cc3ee)}.rot.aparte{color:light-dark(#7a2d14,#f3ab92)}
 .ap{font-size:15px;line-height:1.45}.vo{color:var(--suave)}.rvs{font-style:italic}ul{padding-left:22px}li{margin-bottom:4px}.fuentes li{font-size:15px;overflow-wrap:anywhere}
 details>summary{cursor:pointer;min-height:44px;font:600 16px/44px system-ui,sans-serif;color:var(--vino)}
+.pdf{font-weight:600}#vista>.pdf{margin:0 0 20px}
