@@ -88,7 +88,7 @@ function botonPdf(c, corto) {
 
 function listaCaps(pares) {
   return el('ul', {className: 'caps'}, ...pares.map(([l, c]) =>
-    el('li', {}, el('a', {href: enlaceCap(l, c)}, c[2] + (c[3] ? '. ' + c[3] : ''), el('span', {textContent: c[4]})), botonPdf(c, true))));
+    el('li', {}, el('a', {href: enlaceCap(l, c)}, c[2] + (c[3] && !c[2].includes(c[3]) ? '. ' + c[3] : ''), el('span', {textContent: c[4]})), botonPdf(c, true))));
 }
 
 function verInicio() {
@@ -109,7 +109,8 @@ function verInicio() {
     res.append(el('p', {className: 'ui', textContent: hay.length > 60 ? `${hay.length} capítulos. Se muestran 60.` : hay.length === 1 ? '1 capítulo' : `${hay.length} capítulos`}),
       listaCaps(hay.slice(0, 60)));
   };
-  vista.replaceChildren(el('label', {htmlFor: 'buscar', textContent: 'Buscar por capítulo o tema'}), buscar, res, todo);
+  vista.replaceChildren(el('nav', {className: 'modulos'}, ...modulos.map(m => el('a', {href: '#' + m, textContent: MODULOS[m]}))),
+    el('label', {htmlFor: 'buscar', textContent: 'Buscar por capítulo o tema'}), buscar, res, todo);
 }
 
 function verLibro(l) {
@@ -158,9 +159,71 @@ async function verCapitulo(l, c) {
   vista.replaceChildren(pasos(l, c), botonPdf(c), art, pasos(l, c));
 }
 
+// ---------- Módulos (mapa de referencias, línea del tiempo) ----------
+const MODULOS = {mapa: 'Mapa de referencias', linea: 'Línea del tiempo'};
+let modulos = [], desmontar = null, abierto = '';
+
+function cerrarModulo() {
+  const f = desmontar;
+  desmontar = null;
+  abierto = '';
+  document.body.classList.remove('con-modulo');
+  try { f?.(); } catch (e) { console.error(e); }
+}
+
+async function verModulo(id, sub) {
+  const mio = turno, urls = [], raiz = el('div', {className: 'mod-' + id}, el('p', {className: 'espera', textContent: 'Abriendo…'}));
+  let limpiar = null, cerrado = false, avisarTema = null;
+  const alTema = e => avisarTema?.(e.detail);
+  addEventListener('tema', alTema);
+  abierto = id;
+  desmontar = () => { cerrado = true; removeEventListener('tema', alTema); limpiar?.(); urls.forEach(u => URL.revokeObjectURL(u)); };
+  document.title = MODULOS[id];
+  document.body.classList.add('con-modulo');
+  vista.replaceChildren(raiz);
+  const datos = async n => {
+    const claro = await descifrar(`${id}/${n}`);
+    return new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  };
+  const TIPOS = {svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp'};
+  const ctx = {
+    sub, leer: datos,
+    get tema() { return document.documentElement.dataset.tema; },
+    alCambiarTema: f => { avisarTema = f; },
+    leerJSON: async n => JSON.parse(new TextDecoder().decode(await datos(n))),
+    imagen: async n => {
+      const u = URL.createObjectURL(new Blob([await datos(n)], {type: TIPOS[n.split('.').pop()]}));
+      cerrado ? URL.revokeObjectURL(u) : urls.push(u);
+      return u;
+    },
+    libros: libros().map(l => ({id: l.id, nombre: l.nombre, caps: l.caps.map(c => c[0])})),
+    enlace: (libro, cap) => {
+      const l = libros().find(x => x.id === libro), c = l && l.caps.find(x => x[0] === +cap);
+      return c ? enlaceCap(l, c) : null;
+    },
+    ponerSub: s => { if (!cerrado) { ctx.sub = s; history.replaceState(null, '', '#' + id + (s ? '-' + s : '')); } },
+  };
+  try {
+    if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=b298f1d382`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=b298f1d382`);
+    if (mio !== turno) return;
+    raiz.replaceChildren();
+    const f = await m.montar(raiz, ctx);
+    if (cerrado) f?.(); else limpiar = f;
+  } catch (e) {
+    if (mio !== turno) return;
+    console.error(e);
+    raiz.replaceChildren(el('p', {className: 'espera', textContent: 'No se pudo abrir. Revisa la conexión y recarga la página.'}));
+  }
+}
+
 function ruta() {
   if (!indice) return;
   turno++;
+  const mm = /^#([a-z]+)(?:-([a-z0-9_-]+))?$/.exec(location.hash);
+  cerrarModulo();
+  if (mm && modulos.includes(mm[1])) { scrollTo(0, 0); return verModulo(mm[1], mm[2] || ''); }
   const m = /^#([a-z0-9_]+)(?:-(\d+))?$/.exec(location.hash);
   const l = m && libros().find(x => x.id === m[1]);
   const c = l && m[2] && l.caps.find(x => x[0] === +m[2]);
@@ -170,7 +233,9 @@ function ruta() {
 
 // ---------- Entrada y salida ----------
 async function entrar(k) {
-  indice = JSON.parse(await leer('indice', k));
+  const d = JSON.parse(await leer('indice', k));
+  indice = d.grupos;
+  modulos = d.modulos.filter(m => m in MODULOS);
   llave = k;
   $('entrada').hidden = true;
   $('app').hidden = false;
@@ -204,6 +269,13 @@ $('ver').onclick = () => {
 };
 $('salir').onclick = async () => { await olvidar(); location.replace(location.pathname); };
 addEventListener('hashchange', ruta);
+function rotularTema() {
+  const t = document.documentElement.dataset.tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  document.querySelectorAll('.tema').forEach(b => { b.title = t; b.setAttribute('aria-label', t); });
+}
+document.querySelectorAll('.tema').forEach(b => { b.onclick = cambiarTema; });
+addEventListener('tema', rotularTema);
+rotularTema();
 
 guardada().then(async k => {
   if (!k) return;

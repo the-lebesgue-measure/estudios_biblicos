@@ -1,0 +1,50 @@
+.mod-mapa{--m-fondo:light-dark(#fbf7f2,#100c17);--m-tinta:light-dark(#2a2025,#f1ecf0);--m-suave:light-dark(#685b63,#b9adbd);--m-acento:light-dark(#8a1f3c,#f0c987);--m-sobre:light-dark(#fff,#241a10);--m-ficha:light-dark(#fff,#17121e);--m-control:light-dark(#ffffffe6,#1a1522d9);--m-borde:light-dark(#2a202526,#ffffff24);--m-tenue:light-dark(#2a20250f,#ffffff12);--m-toque:light-dark(#2a20251f,#ffffff1f);
+position:relative;overflow:hidden;width:100%;height:100%;background:var(--m-fondo);color:var(--m-tinta);font:15px/1.45 system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.mod-mapa *{box-sizing:border-box}
+.mod-mapa [hidden]{display:none}
+.mod-mapa .sonda{color:light-dark(#000,#fff)}
+.mod-mapa .lienzos{position:absolute;left:0;top:0;touch-action:none;cursor:grab;outline-offset:-3px}
+.mod-mapa .lienzos.agarrado{cursor:grabbing}
+.mod-mapa canvas{position:absolute;left:0;top:0;display:block}
+.mod-mapa .gl{transition:opacity .25s}
+.mod-mapa button,.mod-mapa input{font:inherit;color:inherit;min-height:44px;margin:0;border-radius:22px;border:1px solid var(--m-borde);background:var(--m-control)}
+.mod-mapa button{padding:0 16px;cursor:pointer}
+.mod-mapa :focus-visible{outline:3px solid var(--m-acento);outline-offset:2px}
+.mod-mapa .barra{position:absolute;left:12px;top:12px;width:min(320px,calc(100% - 24px));z-index:2;pointer-events:none}
+.mod-mapa .barra input,.mod-mapa .barra button{pointer-events:auto}
+.mod-mapa .barra input{width:100%;padding:0 18px;font-size:16px}
+.mod-mapa .barra input::placeholder{color:var(--m-suave);opacity:1}
+.mod-mapa .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mod-mapa .aviso{margin:8px 0 0 18px;max-width:calc(100% - 62px);font-size:14px;color:var(--m-suave);text-shadow:0 0 4px var(--m-fondo),0 0 4px var(--m-fondo),0 0 8px var(--m-fondo)}
+.mod-mapa .zoom{position:absolute;right:12px;top:68px;display:flex;flex-direction:column;z-index:1;background:var(--m-control);border:1px solid var(--m-borde);border-radius:22px;overflow:hidden}
+.mod-mapa .zoom[hidden]{display:none}
+.mod-mapa .zoom button{width:44px;padding:0;background:none;border:0;border-radius:0}
+.mod-mapa .zoom button+button{border-top:1px solid var(--m-tenue)}
+.mod-mapa .zoom :focus-visible{outline-offset:-4px;border-radius:22px}
+.mod-mapa svg{display:block;margin:auto}
+.mod-mapa .ficha{position:absolute;z-index:3;background:var(--m-ficha);border:0 solid var(--m-borde);border-top-width:1px;left:0;right:0;bottom:0;height:46%;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;user-select:text;-webkit-user-select:text}
+.mod-mapa .cab{position:sticky;top:0;background:var(--m-ficha);display:flex;align-items:center;gap:8px;padding:8px 0;z-index:1}
+.mod-mapa .cab h2{flex:1;min-width:0;margin:0;font:400 24px/1.2 Georgia,'Noto Serif',serif;color:inherit;border:0;padding:0}
+.mod-mapa .cab button{width:44px;padding:0;flex:none;background:none;border:0}
+.mod-mapa .cab button:first-child{margin-left:-12px}.mod-mapa .cab button:last-child{margin-right:-12px}
+.mod-mapa .ficha h3{font-size:15px;font-weight:600;margin:20px 0 6px;color:inherit}
+.mod-mapa .ficha p{margin:0 0 12px;max-width:65ch}
+.mod-mapa .texto{font:18px/1.5 Georgia,'Noto Serif',serif}
+.mod-mapa .nota{color:var(--m-suave);font-size:14px}
+.mod-mapa .acc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.mod-mapa .acc button{background:var(--m-tenue);border:0}
+.mod-mapa .ficha a{color:var(--m-acento)}
+.mod-mapa .acc a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--m-acento);color:var(--m-sobre);text-decoration:none;font-weight:600}
+.mod-mapa .lista{list-style:none;margin:0;padding:0}
+.mod-mapa .lista li{margin:0;border-bottom:1px solid var(--m-tenue)}
+.mod-mapa .lista button{display:block;width:100%;height:auto;text-align:left;background:none;border:0;border-radius:4px;padding:10px 0;overflow-wrap:anywhere}
+.mod-mapa .lista b{font-weight:600;color:var(--m-acento)}
+.mod-mapa .lista .v{float:right;margin-left:10px;color:var(--m-suave);font-size:13px}
+.mod-mapa .lista .t{display:block;font:16px/1.45 Georgia,'Noto Serif',serif}
+.mod-mapa .escala{height:10px;border-radius:5px;margin:4px 0}
+.mod-mapa .extremos{display:flex;justify-content:space-between;font-size:14px;color:var(--m-suave);margin-bottom:14px}
+@media (hover:hover){.mod-mapa .zoom button:hover,.mod-mapa .acc button:hover,.mod-mapa .cab button:hover{background:var(--m-toque)}}
+@media (min-width:760px){.mod-mapa .ficha{left:auto;top:0;height:auto;width:360px;border-width:0 0 0 1px;padding-top:4px}}
+@media (max-width:759px) and (max-height:430px){.mod-mapa .ficha{left:auto;top:0;height:auto;width:46%;border-width:0 0 0 1px}}
+@media (max-width:759px) and (min-height:431px){.mod-mapa .ficha{border-radius:20px 20px 0 0}}
+@media (prefers-reduced-motion:reduce){.mod-mapa .gl{transition:none}}
