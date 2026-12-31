@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';connect-src 'self';img-src 'self' data:;base-uri 'none';form-action 'none'">
+<title>Estudios bíblicos</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="entrada">
+  <form id="puerta">
+    <h1>Estudios bíblicos</h1>
+    <p>Escribe la clave para leerlos.</p>
+    <label for="clave">Clave</label>
+    <div class="campo"><input id="clave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" id="ver" aria-pressed="false">Ver</button></div>
+    <label class="marca"><input id="recordar" type="checkbox"> Recordar en este dispositivo</label>
+    <button id="abrir">Abrir</button>
+    <p id="aviso" role="status"></p>
+  </form>
+</main>
+<div id="app" hidden>
+  <header><a href="#" id="inicio">Estudios bíblicos</a><button type="button" id="salir">Cerrar con clave</button></header>
+  <main id="vista" tabindex="-1"></main>
+</div>
+<noscript>Esta página necesita JavaScript para descifrar los estudios.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
