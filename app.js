@@ -205,8 +205,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=4c371f3ab8`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=4c371f3ab8`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=fbf918eb23`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=fbf918eb23`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);

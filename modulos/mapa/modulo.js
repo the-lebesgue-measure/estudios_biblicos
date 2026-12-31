@@ -18,7 +18,7 @@ const VS = `#version 300 es
 precision highp float;
 in vec3 aPata;             // pie del arco, el otro extremo y peso según los votos
 uniform vec2 uCam;         // borde izquierdo: parte entera y fracción
-uniform float uY, uTotal; uniform vec2 uVer; // vista en mundo: ancho y alto
+uniform float uTotal; uniform vec2 uVer; // vista en mundo: ancho y alto
 uniform vec3 uPal[${PALETA.length}];
 out vec4 vCol;
 void main(){
@@ -27,13 +27,12 @@ void main(){
   float m=uVer.x*.01, n=uVer.y*.01;
   float a=s>0.?-rel-m:rel-uVer.x-m, b=s>0.?uVer.x-rel+m:rel+m;
   a=clamp(a,0.,r); b=clamp(b,0.,r);
-  float t0=2.*asin(sqrt(a/D)), t1=2.*asin(min(1.,sqrt(b/D)));
-  t0=max(t0,asin(clamp((uY-n)/r,0.,1.)));
-  float yt=(uY+uVer.y+n)/r; if(yt<1.) t1=min(t1,asin(yt));
-  float t=mix(t0,t1,float(gl_VertexID)/${SEG}.);
-  float h=sin(t*.5);
-  gl_Position = t1<=t0 ? vec4(2.,2.,2.,1.) :
-    vec4((rel+s*D*h*h)/uVer.x*2.-1.,(r*sin(t)-uY)/uVer.y*2.-1.,0.,1.);
+  // Curva con u = tan(ángulo/2), sin asin ni sin: en muchos móviles son imprecisos y con zoom desplazan la línea.
+  float u0=sqrt(a/(D-a)), u1=sqrt(b/(D-b)), yt=uVer.y+n;
+  if(yt<r) u1=min(u1,yt/(r+sqrt((r-yt)*(r+yt))));
+  float u=mix(u0,u1,float(gl_VertexID)/${SEG}.), q=1.+u*u;
+  gl_Position = u1<=u0 ? vec4(2.,2.,2.,1.) :
+    vec4((rel+s*D*u*u/q)/uVer.x*2.-1.,D*u/q/uVer.y*2.-1.,0.,1.);
   float c=clamp(pow(D/uTotal,.8),0.,1.)*${ULT}.; int i=int(min(c,${ULT - 1}.));
   vCol=vec4(mix(uPal[i],uPal[i+1],c-float(i)),1.)*aPata.z/16.;
 }`;
@@ -164,14 +163,14 @@ export async function montar(raiz, ctx) {
 
   // ---------- Vista ----------
   let W = 300, H = 300, dpr = 1, esc = 1, alto = 1; // alto = estirado vertical de los arcos
-  const cam = {x: 0, y: 0, s: 1};
+  // Los pies de los arcos están siempre sobre la franja: el mapa se acerca y se mueve a lo ancho, no a lo alto.
+  const cam = {x: 0, s: 1};
   const sy = () => cam.s * alto;
   const sMin = () => (W - 24) / N;
   function sujetar() {
     cam.s = limitar(cam.s, sMin(), SXMAX);
-    const vw = W / cam.s, vh = H / sy(), m = Math.min(12 / sMin(), W * .5 / cam.s);
+    const vw = W / cam.s, m = Math.min(12 / sMin(), W * .5 / cam.s);
     cam.x = vw >= N + 2 * m - 1e-6 ? (N - vw) / 2 : limitar(cam.x, -m, N + m - vw);
-    cam.y = limitar(cam.y, 0, Math.max(0, N / 2 * 1.03 - vh));
   }
   function medir(primera) {
     const R = raiz.getBoundingClientRect(), f = ficha.hidden ? null : ficha.getBoundingClientRect();
@@ -188,7 +187,7 @@ export async function montar(raiz, ctx) {
     lienzos.style.width = W + 'px'; lienzos.style.height = H + REGLA + 'px';
     c2.width = Math.round(W * dpr); c2.height = Math.round((H + REGLA) * dpr); c2.style.width = W + 'px'; c2.style.height = H + REGLA + 'px';
     cGL.width = Math.round(W * esc); cGL.height = Math.round(H * esc); cGL.style.width = W + 'px'; cGL.style.height = H + 'px';
-    if (primera || entera) { cam.s = sMin(); cam.y = 0; cam.x = 0; } else { cam.s = Math.max(cam.s, sMin()); cam.x = centro - W / 2 / cam.s; }
+    if (primera || entera) { cam.s = sMin(); cam.x = 0; } else { cam.s = Math.max(cam.s, sMin()); cam.x = centro - W / 2 / cam.s; }
     sujetar();
     if (gl) crearDestino();
     mover();
@@ -211,7 +210,7 @@ export async function montar(raiz, ctx) {
       return p;
     };
     prog = programa(VS, FS); prog2 = programa(VS2, FS2);
-    for (const k of ['uCam', 'uY', 'uVer', 'uPal', 'uTotal']) u[k] = g.getUniformLocation(prog, k);
+    for (const k of ['uCam', 'uVer', 'uPal', 'uTotal']) u[k] = g.getUniformLocation(prog, k);
     for (const k of ['uT', 'uK', 'uHalo', 'uClaro']) u2[k] = g.getUniformLocation(prog2, k);
     vao = g.createVertexArray(); vao2 = g.createVertexArray(); g.bindVertexArray(vao);
     buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, patas.byteLength, g.DYNAMIC_DRAW);
@@ -231,7 +230,7 @@ export async function montar(raiz, ctx) {
   }
   // Recoge medios arcos visibles desde la posición «hecho» de la lista, hasta llenar el lote.
   function recoger(max) {
-    const x0 = cam.x - .5, x1 = x0 + W / cam.s, y0 = cam.y, y1 = y0 + H / sy(), tope = H / sy() * alto, ids = lista.id, n = lista.n;
+    const x0 = cam.x - .5, x1 = x0 + W / cam.s, y1 = H / sy(), tope = y1 * alto, ids = lista.id, n = lista.n;
     let k = 0, i = hecho;
     for (; i < n && k < max - 1; i++) {
       const id = ids[i]; let a = A[id], b = B[id];
@@ -239,13 +238,11 @@ export async function montar(raiz, ctx) {
       if (a > b) { const t = a; a = b; b = t; }
       if (b < x0 || a > x1) continue;
       const r = (b - a) / 2, c = a + r;
-      if (r < y0) continue;
       for (let lado = 0; lado < 2; lado++) {
         const lo = lado ? c : a, hi = lado ? b : c;
         if (hi < x0 || lo > x1) continue;
         // Distancia horizontal al centro: la curva sube al acercarse a él.
-        const lejos = Math.min(r, lado ? x1 - c : c - x0), cerca = Math.max(0, lado ? x0 - c : c - x1);
-        if (r * r - cerca * cerca < y0 * y0) continue;
+        const lejos = Math.min(r, lado ? x1 - c : c - x0);
         if (r > y1 && r * r - lejos * lejos > y1 * y1) continue;
         const p = peso[id];
         patas[4 * k] = lado ? b : a; patas[4 * k + 1] = lado ? a : b; patas[4 * k + 2] = p; k++;
@@ -263,7 +260,7 @@ export async function montar(raiz, ctx) {
       gl.useProgram(prog); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, patas, 0, 4 * k);
       const x = cam.x - .5, e = Math.floor(x);
-      gl.uniform2f(u.uCam, e, x - e); gl.uniform1f(u.uY, cam.y); gl.uniform1f(u.uTotal, N);
+      gl.uniform2f(u.uCam, e, x - e); gl.uniform1f(u.uTotal, N);
       gl.uniform2f(u.uVer, W / cam.s, H / sy()); gl.uniform3fv(u.uPal, C.pal.flat());
       gl.enable(gl.BLEND); gl.drawArraysInstanced(gl.LINE_STRIP, 0, SEG + 1, k); gl.disable(gl.BLEND);
     }
@@ -280,16 +277,16 @@ export async function montar(raiz, ctx) {
   // ---------- Arcos sueltos y regla, en 2D ----------
   function trazar(a, b) {
     if (a > b) [a, b] = [b, a];
-    const D = b - a, r = D / 2, x0 = cam.x - .5, x1 = x0 + W / cam.s, y1 = cam.y + H / sy();
+    const D = b - a, r = D / 2, x0 = cam.x - .5, x1 = x0 + W / cam.s, y1 = H / sy();
     for (const [pie, s] of [[a, 1], [b, -1]]) {
       const ini = limitar(s > 0 ? x0 - pie : pie - x1, 0, r), fin = limitar(s > 0 ? x1 - pie : pie - x0, 0, r);
-      let t0 = 2 * Math.asin(Math.sqrt(ini / D)), t1 = 2 * Math.asin(Math.min(1, Math.sqrt(fin / D)));
-      t0 = Math.max(t0, Math.asin(limitar(cam.y / r, 0, 1)));
-      if (y1 < r) t1 = Math.min(t1, Math.asin(y1 / r));
-      if (t1 <= t0) continue;
+      const u0 = Math.sqrt(ini / (D - ini));
+      let u1 = Math.sqrt(fin / (D - fin));
+      if (y1 < r) u1 = Math.min(u1, y1 / (r + Math.sqrt((r - y1) * (r + y1))));
+      if (u1 <= u0) continue;
       for (let i = 0; i <= 40; i++) {
-        const t = t0 + (t1 - t0) * i / 40, h = Math.sin(t / 2);
-        const x = (pie - x0 + s * D * h * h) * cam.s, y = H - (r * Math.sin(t) - cam.y) * sy();
+        const u = u0 + (u1 - u0) * i / 40, q = 1 + u * u;
+        const x = (pie - x0 + s * D * u * u / q) * cam.s, y = H - D * u / q * sy();
         i ? g2.lineTo(x, y) : g2.moveTo(x, y);
       }
     }
@@ -402,20 +399,20 @@ export async function montar(raiz, ctx) {
     if (dt > 45 && dt < 1000) lote = Math.max(5000, lote * .75); else if (dt < 22) lote = Math.min(140000, lote * 1.15);
     if (vuelo) vuelo(t);
     else if (vel) {
-      const f = Math.min(dt, 50); cam.x -= vel.x * f / cam.s; cam.y += vel.y * f / sy();
-      const k = Math.exp(-f / 260); vel.x *= k; vel.y *= k; sujetar(); sucio = true;
-      if (Math.hypot(vel.x, vel.y) < .02) vel = null;
+      const f = Math.min(dt, 50); cam.x -= vel.x * f / cam.s;
+      vel.x *= Math.exp(-f / 260); sujetar(); sucio = true;
+      if (Math.abs(vel.x) < .02) vel = null;
     }
     if (sucio) { planos(); if (gl) dibujarLote(true); sucio = false; }
     else if (gl && hecho < lista.n) dibujarLote(false);
     if (vuelo || vel || (gl && hecho < lista.n)) pedir();
   }
-  function volar(x0, x1, y = 0) { // lleva la vista a los versículos [x0, x1]
-    const s1 = limitar(W / (x1 - x0), sMin(), SXMAX), c1 = (x0 + x1) / 2, s0 = cam.s, c0 = cam.x + W / 2 / s0, y0 = cam.y;
+  function volar(x0, x1) { // lleva la vista a los versículos [x0, x1]
+    const s1 = limitar(W / (x1 - x0), sMin(), SXMAX), c1 = (x0 + x1) / 2, s0 = cam.s, c0 = cam.x + W / 2 / s0;
     vel = null;
     const poner = k => {
       const s = s0 * (s1 / s0) ** k, d = 1 / s0 - 1 / s1, p = Math.abs(s1 / s0 - 1) < .02 ? k : (1 / s0 - 1 / s) / d;
-      cam.s = s; cam.x = c0 + (c1 - c0) * p - W / 2 / s; cam.y = y0 + (y - y0) * k; sujetar(); sucio = true;
+      cam.s = s; cam.x = c0 + (c1 - c0) * p - W / 2 / s; sujetar(); sucio = true;
     };
     if (quieto) { vuelo = null; poner(1); return pedir(); }
     const dura = 350 + 90 * Math.abs(Math.log2(s1 / s0)); let t0 = 0;
@@ -425,15 +422,15 @@ export async function montar(raiz, ctx) {
   const irATodo = () => volar(-1, N * 1.2);
   const irA = (o, aire = .06) => { const m = Math.max(1, o.n * aire); volar(o.ini - m, o.ini + o.n + m); };
   const irVerso = v => volar(v + .5 - W / 36, v + .5 + W / 36);
-  function acercarEn(f, px, py) {
-    const wx = aMundo(px), wy = cam.y + (H - py) / sy();
-    cam.s = limitar(cam.s * f, sMin(), SXMAX); cam.x = wx - px / cam.s; cam.y = Math.max(0, wy - (H - py) / sy()); sujetar(); mover();
+  function acercarEn(f, px) {
+    const wx = aMundo(px);
+    cam.s = limitar(cam.s * f, sMin(), SXMAX); cam.x = wx - px / cam.s; sujetar(); mover();
   }
   function acercar(f) {
     // Con algo elegido a la vista, el zoom de los botones va hacia ello.
     let c = aMundo(W / 2);
     if (foco && f > 1) { const v = foco.t === 'verso' ? foco.v + .5 : foco.t === 'libro' ? L[foco.l].ini + L[foco.l].n / 2 : foco.t === 'cap' ? foco.c.ini + foco.c.n / 2 : c; if (aX(v) > 0 && aX(v) < W) c = v; }
-    const m = W / 2 / limitar(cam.s * f, sMin(), SXMAX); volar(c - m, c + m, cam.y);
+    const m = W / 2 / limitar(cam.s * f, sMin(), SXMAX); volar(c - m, c + m);
   }
 
   // ---------- Elección ----------
@@ -518,7 +515,7 @@ export async function montar(raiz, ctx) {
       return elegir({t: 'libro', l: c.l});
     }
     // El arco más votado de los que pasan cerca del dedo.
-    const ids = foco?.t === 'verso' ? foco.refs : lista.id, x = aMundo(px) - .5, y = cam.y + (H - py) / sy();
+    const ids = foco?.t === 'verso' ? foco.refs : lista.id, x = aMundo(px) - .5, y = (H - py) / sy();
     let mejor = -1, pt = -1e9;
     const ex = cam.s, ey = sy();
     for (let i = 0; i < ids.length; i++) {
@@ -545,15 +542,15 @@ export async function montar(raiz, ctx) {
     if (dedos.size === 1) {
       if (gesto.toque && Math.hypot(p[0] - gesto.x, p[1] - gesto.y) < 8) return;
       gesto.toque = false;
-      cam.x -= (p[0] - a[0]) / cam.s; cam.y += (p[1] - a[1]) / sy(); sujetar();
+      cam.x -= (p[0] - a[0]) / cam.s; sujetar();
       gesto.h.push([e.timeStamp, ...p]); if (gesto.h.length > 6) gesto.h.shift();
       dedos.set(e.pointerId, p); mover();
     } else if (dedos.size === 2) {
       const o = [...dedos].find(([k]) => k !== e.pointerId)[1];
       const d0 = Math.hypot(a[0] - o[0], a[1] - o[1]), d1 = Math.hypot(p[0] - o[0], p[1] - o[1]);
-      cam.x -= (p[0] - a[0]) / 2 / cam.s; cam.y = Math.max(0, cam.y + (p[1] - a[1]) / 2 / sy());
+      cam.x -= (p[0] - a[0]) / 2 / cam.s;
       dedos.set(e.pointerId, p); gesto.h.length = 0;
-      acercarEn(limitar(d1 / Math.max(d0, 10), .5, 2), (p[0] + o[0]) / 2, Math.min(H, (p[1] + o[1]) / 2));
+      acercarEn(limitar(d1 / Math.max(d0, 10), .5, 2), (p[0] + o[0]) / 2);
     }
   });
   const soltar = e => {
@@ -564,7 +561,7 @@ export async function montar(raiz, ctx) {
     if (e.type === 'pointercancel') return;
     if (g.toque) return tocar(g.x, g.y);
     const a = g.h[0], b = g.h.at(-1);
-    if (!quieto && a && b[0] - a[0] > 10 && e.timeStamp - b[0] < 60) { vel = {x: (b[1] - a[1]) / (b[0] - a[0]), y: (b[2] - a[2]) / (b[0] - a[0])}; pedir(); }
+    if (!quieto && a && b[0] - a[0] > 10 && e.timeStamp - b[0] < 60) { vel = {x: (b[1] - a[1]) / (b[0] - a[0])}; pedir(); }
   };
   // Sin esto, el clic que el navegador añade al toque caería en la ficha que se acaba de abrir.
   oir(lienzos, 'touchend', e => { if (e.cancelable) e.preventDefault(); }, {passive: false});
@@ -573,11 +570,11 @@ export async function montar(raiz, ctx) {
     e.preventDefault(); vuelo = vel = null;
     const p = local(e), k = e.deltaMode === 1 ? 18 : 1;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { cam.x += e.deltaX * k / cam.s; sujetar(); mover(); }
-    else acercarEn(Math.exp(-limitar(e.deltaY * k, -240, 240) * (e.ctrlKey ? .01 : .0025)), p[0], Math.min(p[1], H));
+    else acercarEn(Math.exp(-limitar(e.deltaY * k, -240, 240) * (e.ctrlKey ? .01 : .0025)), p[0]);
   }, {passive: false});
   oir(lienzos, 'keydown', e => {
     const paso = W * .15;
-    const f = {ArrowLeft: () => cam.x -= paso / cam.s, ArrowRight: () => cam.x += paso / cam.s, ArrowUp: () => cam.y += paso / sy(), ArrowDown: () => cam.y -= paso / sy(),
+    const f = {ArrowLeft: () => cam.x -= paso / cam.s, ArrowRight: () => cam.x += paso / cam.s,
       '+': () => acercar(2), '=': () => acercar(2), '-': () => acercar(.5), '0': irATodo, Escape: () => elegir(null), Enter: () => tocar(W / 2, H + 5)}[e.key];
     if (!f || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); f(); sujetar(); mover();
