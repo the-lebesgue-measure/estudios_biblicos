@@ -146,3 +146,4 @@
 .mod-linea .wiki{margin-top:10px;font-size:14.5px}
 .mod-linea .wiki summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .mod-linea .fuentes .nv{padding:8px 11px;border-radius:10px;border:1px dashed currentColor}
+.mod-linea .gran .ilu,.mod-linea .mini .ilu{object-position:50% 50%}

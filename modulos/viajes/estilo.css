@@ -1,0 +1,87 @@
+.mod-viajes{--gris:color-mix(in srgb,var(--tinta) 62%,var(--fondo));color:var(--tinta);background:var(--fondo);font-family:var(--letra);font-size:16px;line-height:1.5}
+.mod-viajes *{box-sizing:border-box}
+.mod-viajes :is(h1,h2,h3,p,ol,ul,dl,dd,figure){margin:0;padding:0}
+.mod-viajes h1,.mod-viajes h2{font-family:var(--titulo);font-weight:400;line-height:1.12;text-wrap:balance}
+.mod-viajes button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mod-viajes a{color:inherit}
+.mod-viajes :focus-visible{outline:2px solid var(--vino);outline-offset:2px}
+.mod-viajes .vj-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* portada */
+.mod-viajes .vj-lista{max-width:1120px;margin:0 auto;padding:36px 20px 64px}
+.mod-viajes .vj-lista h1{font-size:clamp(36px,8vw,60px)}
+.mod-viajes .vj-entrada{color:var(--gris);max-width:60ch;margin-top:10px}
+.mod-viajes .vj-rejilla{display:grid;gap:28px 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-top:30px;list-style:none}
+.mod-viajes .vj-tarjeta{display:block;text-decoration:none}
+.mod-viajes .vj-mini{display:block;width:100%;height:200px;border:1px solid var(--linea);border-radius:18px;background:var(--fondo)}
+.mod-viajes .vj-tarjeta h2{font-size:26px;margin-top:14px}
+.mod-viajes .vj-tarjeta p{margin-top:5px}
+.mod-viajes .vj-tarjeta .vj-datos{color:var(--gris);font-size:14px}
+@media (hover:hover){.mod-viajes .vj-tarjeta:hover h2{color:var(--vino)}}
+
+/* mapa */
+.mod-viajes .vj-viaje{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden}
+.mod-viajes .vj-mapa{position:relative;flex:1 1 0;min-height:0;min-width:0}
+.mod-viajes .vj-lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.mod-viajes .vj-lienzo:active{cursor:grabbing}
+.mod-viajes .vj-arriba{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;pointer-events:none}
+.mod-viajes .vj-boton{pointer-events:auto;min-height:44px;min-width:44px;padding:0 15px;border:1px solid var(--linea);border-radius:22px;background:var(--fondo);display:inline-flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;white-space:nowrap}
+.mod-viajes .vj-boton[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.mod-viajes .vj-zoom{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.mod-viajes .vj-zoom .vj-boton{padding:0;font-size:22px}
+.mod-viajes .vj-zoom svg{width:20px;height:20px}
+
+.mod-viajes .vj-panel{flex:0 0 50%;display:flex;flex-direction:column;min-height:0;min-width:0;border-top:1px solid var(--linea);background:var(--fondo)}
+.mod-viajes .vj-texto{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px 22px}
+.mod-viajes .vj-cabeza{display:flex;gap:14px;align-items:flex-start}
+.mod-viajes .vj-cabeza>div{flex:1;min-width:0}
+.mod-viajes .vj-cabeza img{width:96px;height:96px;object-fit:contain;flex:none}
+.mod-viajes .vj-num{font-size:14px;color:var(--gris)}
+.mod-viajes .vj-panel h1{font-size:30px;margin-top:2px;outline:0}
+.mod-viajes .vj-hoy{color:var(--gris);font-size:15px;margin-top:4px}
+.mod-viajes .vj-cuerpo{font-family:var(--titulo);font-size:19px;line-height:1.5;margin-top:14px;max-width:62ch}
+.mod-viajes .vj-chip{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.mod-viajes .vj-chip::before{content:"";width:11px;height:11px;border-radius:50%;border:2px solid var(--vino)}
+.mod-viajes .vj-chip.firme::before,.mod-viajes .vj-chip.probable::before{background:var(--vino)}
+.mod-viajes .vj-chip.probable::before{background:linear-gradient(90deg,var(--vino) 50%,transparent 50%)}
+.mod-viajes .vj-chip.sin::before{border-style:dotted}
+.mod-viajes .vj-refs{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.mod-viajes .vj-refs>*{min-height:44px;display:inline-flex;align-items:center;font-size:15px;text-underline-offset:4px}
+.mod-viajes .vj-refs a{color:var(--vino)}
+.mod-viajes .vj-bloque{border-top:1px solid var(--linea);margin-top:16px;padding-top:14px;font-size:15px;max-width:62ch}
+.mod-viajes .vj-bloque>p{margin-top:6px}
+.mod-viajes .vj-bloque h2{font-size:22px}
+.mod-viajes .vj-bloque h3{font-size:16px;font-weight:600;margin-top:4px}
+.mod-viajes .vj-tabla{list-style:none;margin-top:8px}
+.mod-viajes .vj-tabla li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--linea)}
+.mod-viajes .vj-tabla li span:last-child{color:var(--gris);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mod-viajes .vj-nota{color:var(--gris);font-size:14px}
+.mod-viajes .vj-paradas{list-style:none;margin-top:6px}
+.mod-viajes .vj-paradas button{display:flex;gap:12px;width:100%;min-height:44px;align-items:center;text-align:left;border-top:1px solid var(--linea)}
+.mod-viajes .vj-paradas span{color:var(--gris);min-width:22px;font-variant-numeric:tabular-nums}
+.mod-viajes .vj-variante{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--linea)!important}
+.mod-viajes .vj-variante b{display:block;font-weight:600}
+.mod-viajes .vj-variante[aria-pressed=true] b{color:var(--vino)}
+.mod-viajes .vj-leyenda{display:grid;gap:8px;margin-top:10px;font-size:15px}
+.mod-viajes .vj-leyenda div{display:flex;gap:12px;align-items:center}
+.mod-viajes .vj-leyenda svg{width:38px;height:16px;flex:none}
+.mod-viajes .vj-fuentes{margin-top:8px;padding-left:18px;font-size:14px}
+.mod-viajes .vj-fuentes li{margin-top:6px;overflow-wrap:anywhere}
+.mod-viajes .vj-nav{display:flex;gap:10px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
+.mod-viajes .vj-nav .vj-boton{flex:1}
+.mod-viajes .vj-nav .vj-sig{background:var(--vino);border-color:var(--vino);color:#fff}
+[data-tema=oscuro] .mod-viajes .vj-nav .vj-sig{color:#000}
+.mod-viajes .vj-nav .vj-boton:disabled{opacity:.35;cursor:default}
+.mod-viajes .vj-error{padding:40px 20px}
+
+@media (min-width:860px){
+ .mod-viajes .vj-viaje{flex-direction:row-reverse}
+ .mod-viajes .vj-panel{flex:0 0 420px;border-top:0;border-right:1px solid var(--linea)}
+ .mod-viajes .vj-texto{padding:26px 28px}
+ .mod-viajes .vj-panel h1{font-size:36px}
+ .mod-viajes .vj-cabeza img{width:120px;height:120px}
+}
+@media (max-height:520px) and (min-width:600px){
+ .mod-viajes .vj-viaje{flex-direction:row-reverse}
+ .mod-viajes .vj-panel{flex:0 0 46%;border-top:0;border-right:1px solid var(--linea)}
+}

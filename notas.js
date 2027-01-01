@@ -149,15 +149,20 @@ const Notas = (() => {
     }, 220);
   });
 
+  function rango(sup) {
+    const rv = sup.closest('.rv'), todos = [...rv.querySelectorAll('sup')], sig = todos[todos.indexOf(sup) + 1], r = document.createRange();
+    r.setStartAfter(sup);
+    sig ? r.setEndBefore(sig) : r.setEndAfter(rv.lastChild);
+    return posicion(r);
+  }
+  const verso = n => { const sup = n && [...art.querySelectorAll('.rv sup')].find(x => x.textContent.trim() === n); return sup ? rango(sup) : null; };
+
   function tocar(ev) {
     if (!getSelection().isCollapsed) return;
     const sup = ev.target.closest('.rv sup'), marca = ev.target.closest('mark[data-i]');
     if (sup) {
-      const todos = [...sup.closest('.rv').querySelectorAll('sup')], sig = todos[todos.indexOf(sup) + 1], r = document.createRange();
-      r.setStartAfter(sup);
-      sig ? r.setEndBefore(sig) : r.setEndAfter(sup.closest('.rv').lastChild);
       cerrar();
-      const p = posicion(r);
+      const p = rango(sup);
       if (!p) return;
       const ref = `${titulo}:${sup.textContent.trim()}`, ya = leer().marcas.find(m => m.c === aqui && m.r === ref && m.t === texto().slice(...p));
       pendiente = {s: p[0], e: p[1], texto: texto().slice(...p), ref, verso: true, id: ya?.i};
@@ -177,7 +182,9 @@ const Notas = (() => {
     const t = texto();
     for (const m of leer().marcas.filter(x => x.c === aqui)) {
       const i = situar(m, t);
-      if (i >= 0) pintar(i, i + m.t.length, clase(m), m.i);
+      // Si el texto cambió, un versículo se encuentra por su número.
+      const p = i >= 0 ? [i, i + m.t.length] : verso(/:(\d+)$/.exec(m.r)?.[1]);
+      if (p) pintar(...p, clase(m), m.i);
     }
   }
   function montar(a, donde, t) {

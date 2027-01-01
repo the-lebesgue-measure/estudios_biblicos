@@ -471,7 +471,7 @@ export async function montar(raiz, ctx) {
   const rango = (a, b) => Array.from({length: b - a}, (_, i) => a + i);
   let tope = 25;
   const verso = v => ({t: 'verso', v});
-  const notaRV = () => el('p', {className: 'nota', textContent: 'Texto de la Reina-Valera 1909, con la ortografía de su época: «crió» es «creó», y «fué» es «fue».'});
+  const notaRV = () => el('p', {className: 'nota', textContent: 'Reina-Valera 1909 con ortografía actualizada.'});
   const leer = (v, extra = 0) => !textos ? 'Cargando el texto…' : !textos.length ? 'No se pudo cargar el texto.' : textos.slice(v, v + Math.min(extra, 3) + 1).join(' ') + (extra > 3 ? ' […]' : '') || 'En la Reina-Valera 1909 este versículo va unido a otro o lleva otro número.';
   const nVotos = id => `${votos[id]} ${Math.abs(votos[id]) === 1 ? 'voto' : 'votos'}`;
   const boton = (t, f) => el('button', {type: 'button', textContent: t, onclick: f});
@@ -518,7 +518,7 @@ export async function montar(raiz, ctx) {
           el('li', {textContent: 'Toca la franja de abajo para elegir un libro. Más de cerca eliges capítulos, y después versículos.'}),
           el('li', {textContent: 'De lejos, las barras de abajo indican cuántos versículos tiene cada capítulo. De cerca, cuántas referencias tiene cada versículo.'})),
         el('p', {textContent: 'Los votos son de los lectores de OpenBible.info. Cuantos más tiene una referencia, más marcada se ve su línea. Con pocos votos, o con votos negativos, la relación es más dudosa.'}),
-        el('p', {className: 'nota'}, 'Referencias: ', el('a', {href: 'https://www.openbible.info/labs/cross-references/', target: '_blank', rel: 'noopener noreferrer', textContent: 'OpenBible.info'}), ' (CC BY). Texto: Reina-Valera 1909, dominio público. Se conserva su ortografía, que es la de su época: por eso Génesis 1:1 dice «crió», que hoy se escribe «creó». El diseño de arcos se inspira en el de Chris Harrison y Christoph Römhild.')];
+        el('p', {className: 'nota'}, 'Referencias: ', el('a', {href: 'https://www.openbible.info/labs/cross-references/', target: '_blank', rel: 'noopener noreferrer', textContent: 'OpenBible.info'}), ' (CC BY). Texto: Reina-Valera 1909 con ortografía actualizada, dominio público. Las palabras son las mismas; solo cambia cómo se escriben. El diseño de arcos se inspira en el de Chris Harrison y Christoph Römhild.')];
     }
     const cab = el('div', {className: 'cab'}, atras.length ? bot('Volver', 'M12 4l-6 6 6 6', () => elegir(atras.pop(), {volver: true})) : '', el('h2', {textContent: titulo}), bot('Cerrar', 'M5 5l10 10M15 5L5 15', () => { elegir(null); lienzos.focus({preventScroll: true}); }));
     ficha.replaceChildren(cab, ...cuerpo.filter(Boolean));
