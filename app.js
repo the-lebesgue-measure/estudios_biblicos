@@ -1,56 +1,20 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const vista = $('vista');
-let llave = null, indice = null, turno = 0;
+let indice = null, turno = 0;
 
-const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const txt = s => new TextEncoder().encode(s);
-class ClaveMala extends Error {}
+// Sugerencias: código de Web3Forms, que reenvía los mensajes al correo del autor. Es público por diseño.
+// Vacío, la página ofrece abrir un aviso en GitHub.
+const CLAVE_FORMULARIO = '';
+const REPO = 'https://github.com/the-lebesgue-measure/estudios_biblicos';
 
-// ---------- Cifrado ----------
-async function traer(ruta, cache) {
-  const r = await fetch(ruta, {cache});
-  if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), {estado: r.status});
-  return r;
+// Los datos van comprimidos con gzip.
+async function traer(ruta) {
+  const r = await fetch(`datos/${ruta}.gz`, {cache: 'no-cache'});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip')));
 }
-
-async function abrirLlave(clave) {
-  const c = await (await traer('clave.json', 'no-store')).json();
-  const base = await crypto.subtle.importKey('raw', txt(clave.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: deB64(c.sal), iterations: c.it},
-    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
-  let cruda;
-  try { cruda = await crypto.subtle.decrypt({name: 'AES-GCM', iv: deB64(c.iv)}, k, deB64(c.llave)); }
-  catch { throw new ClaveMala(); }
-  return crypto.subtle.importKey('raw', cruda, 'AES-GCM', false, ['decrypt']);
-}
-
-async function descifrar(id, k = llave) {
-  const b = new Uint8Array(await (await traer('datos/' + id, 'no-cache')).arrayBuffer());
-  return crypto.subtle.decrypt({name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: txt(id)}, k, b.subarray(12));
-}
-
-async function leer(id, k = llave) {
-  const claro = await descifrar(id, k);
-  return new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-}
-
-// ---------- Recordar la llave (no extraíble) en este dispositivo ----------
-function almacen(modo, f) {
-  return new Promise((ok, mal) => {
-    const a = indexedDB.open('estudios-biblicos', 1);
-    a.onupgradeneeded = () => a.result.createObjectStore('llave');
-    a.onerror = () => mal(a.error);
-    a.onsuccess = () => {
-      const t = a.result.transaction('llave', modo), p = f(t.objectStore('llave'));
-      t.oncomplete = () => { a.result.close(); ok(p.result); };
-      t.onerror = t.onabort = () => mal(t.error);
-    };
-  });
-}
-const guardada = () => almacen('readonly', s => s.get('k')).catch(() => null);
-const guardar = k => almacen('readwrite', s => s.put(k, 'k')).catch(() => {});
-const olvidar = () => almacen('readwrite', s => s.delete('k')).catch(() => {});
+const leer = async id => (await traer(id)).text();
 
 // ---------- Vistas ----------
 function el(tipo, props = {}, ...hijos) {
@@ -64,26 +28,10 @@ const libros = () => indice.flatMap(g => g.libros);
 
 function botonPdf(c, corto) {
   if (!c[5]) return '';
-  const [id, archivo, kb] = c[5];
-  const normal = corto ? 'PDF' : `Descargar PDF (${kb} KB)`;
-  const b = el('button', {type: 'button', className: 'pdf', textContent: normal, title: archivo});
-  if (corto) b.setAttribute('aria-label', 'Descargar PDF de ' + c[2]);
-  b.onclick = async () => {
-    b.disabled = true;
-    b.textContent = corto ? '…' : 'Descargando…';
-    try {
-      const url = URL.createObjectURL(new Blob([await descifrar(id)], {type: 'application/pdf'}));
-      const a = el('a', {href: url, download: archivo});
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      b.textContent = normal;
-    } catch (e) {
-      console.error(e);
-      b.textContent = corto ? 'Reintentar' : 'No se pudo descargar. Reintentar';
-    }
-    b.disabled = false;
-  };
-  return b;
+  const [ruta, archivo, kb] = c[5];
+  const a = el('a', {href: ruta, download: archivo, className: 'boton pdf', textContent: corto ? 'PDF' : `Descargar PDF (${kb} KB)`});
+  if (corto) a.setAttribute('aria-label', 'Descargar PDF de ' + c[2]);
+  return a;
 }
 
 function listaCaps(pares) {
@@ -99,8 +47,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=a223b0cec1#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=a223b0cec1`, alt: '', className: n});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=05e8784d3a#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=05e8784d3a`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -109,10 +57,12 @@ const PARTES = {
 };
 const CORTOS = {'Antiguo Testamento': 'Antiguo', 'Nuevo Testamento': 'Nuevo', 'Solo en la Biblia católica y en las ortodoxas': 'Católicos y ortodoxos', 'Textos aparte: no son Biblia': 'Fuera de la Biblia'};
 // Dibujo de la cabecera de cada libro: [fondo, personaje]. Sin entrada propia, el de su grupo.
-const ARTE = {'Antiguo Testamento': ['ciudad'], 'Nuevo Testamento': ['ciudad', 'jesus'],
-  genesis: ['sinai', 'abraham'], '1enoc': ['sinai', 'noe'], ester: ['ciudad', 'ester'], ester_griego: ['ciudad', 'ester']};
-for (const l of ['exodo', 'levitico', 'numeros', 'deuteronomio']) ARTE[l] = ['sinai', 'moises'];
-for (const l of ['1samuel', '2samuel', '1cronicas', 'salmos']) ARTE[l] = ['ciudad', 'david'];
+const ARTE = {'Antiguo Testamento': ['ciudad'], 'Nuevo Testamento': ['ciudad', 'jesus'], '1enoc': ['sinai', 'enoc'], ester_griego: ['ciudad', 'ester']};
+for (const [fondo, dibujo, ...ids] of [['sinai', 'abraham', 'genesis'], ['sinai', 'moises', 'exodo', 'levitico', 'numeros', 'deuteronomio'], ['sinai', 'jerico', 'josue'],
+  ['sinai', 'debora', 'jueces'], ['sinai', 'rut', 'rut'], ['ciudad', 'david', '1samuel', '2samuel', '1cronicas', 'salmos'], ['ciudad', 'salomon', '1reyes', '2cronicas', 'proverbios', 'eclesiastes', 'cantares'],
+  ['ciudad', 'eliseo', '2reyes'], ['ciudad', 'ester', 'ester'], ['sinai', 'job', 'job'], ['ciudad', 'isaias', 'isaias'], ['ciudad', 'jeremias', 'jeremias', 'lamentaciones'], ['sinai', 'oseas', 'oseas'],
+  ['sinai', 'amos', 'amos'], ['ciudad', 'jonas', 'jonas'], ['ciudad', 'miqueas', 'miqueas'], ['ciudad', 'habacuc', 'habacuc']]) ids.forEach(l => { ARTE[l] = [fondo, dibujo]; });
+const ANCHOS = new Set(['abraham', 'jerico', 'debora', 'rut', 'job', 'isaias', 'jeremias', 'oseas', 'amos', 'jonas', 'miqueas', 'habacuc']);
 const numerar = n => n.toLocaleString('es', {useGrouping: 'always'}).replace(/\./g, '\u202f');
 
 function panelMapa() {
@@ -131,13 +81,22 @@ function panelLinea() {
   const d = el('div', {className: 'franjas'});
   d.setAttribute('aria-hidden', 'true');
   ['#2f6f86', '#b5683a', '#b98b3c', '#5d8a4c', '#a8434d', '#4d72ad', '#5a4a86', '#b8666d', '#4f9a78', '#cf7350'].forEach(c => d.append(el('i', {style: 'background:' + c})));
-  d.append(...['moises', 'david', 'ester', 'jesus'].map(figura));
+  d.append(...['moises', 'david', 'jesus'].map(figura));
   return d;
 }
-const PANELES = {
-  linea: ['Los sucesos en orden, con dibujos y fotos de lo que se ha encontrado.', panelLinea],
-  mapa: ['Cada arco une dos versículos. Acércate y toca uno para leerlo.', panelMapa],
-};
+function panelLetras() {
+  // «Babel» y su clave «Sesac» (Jeremías 25:26): la primera letra se cambia por la última, la segunda por la penúltima…
+  const d = el('div', {className: 'letras'}, el('span', {textContent: 'בבל'}), el('span', {textContent: 'ששך'}));
+  d.setAttribute('aria-hidden', 'true');
+  return d;
+}
+function panelImagen(m) {
+  const d = el('div', {className: 'retrato'}), i = el('img', {alt: ''});
+  d.setAttribute('aria-hidden', 'true');
+  if (m.portada) traerModulo(m.id, m.portada).then(b => { i.onload = () => URL.revokeObjectURL(i.src); i.src = URL.createObjectURL(new Blob([b], {type: TIPOS[m.portada.split('.').pop()]})); d.append(i); }).catch(console.error);
+  return d;
+}
+const DIBUJOS = {linea: panelLinea, mapa: panelMapa, curiosidades: panelLetras};
 
 const ultimo = {
   leer() { try { return localStorage.getItem('ultimo'); } catch { return null; } },
@@ -168,9 +127,11 @@ function verInicio() {
     onclick: () => $('grupo' + i).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})})));
   saltos.setAttribute('aria-label', 'Ir a un grupo de libros');
   const todo = el('div', {className: 'todo'},
-    el('nav', {className: 'paneles'}, ...modulos.map(m => el('a', {href: '#' + m, className: 'panel p-' + m}, PANELES[m][1](),
-      el('span', {className: 'pie'}, el('b', {textContent: MODULOS[m]}), el('span', {textContent: PANELES[m][0]}))))),
-    saltos, ...indice.map(grupo));
+    el('nav', {className: 'paneles'}, ...[...modulos, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
+      el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
+        el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
+    saltos, ...indice.map(grupo),
+    el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '.'));
   buscar.oninput = () => {
     const q = sinTildes(buscar.value).split(/\s+/).filter(Boolean);
     todo.hidden = escena.hidden = q.length > 0;
@@ -185,7 +146,7 @@ function verInicio() {
   };
   // Con ratón, los personajes se mueven un poco respecto al fondo.
   const portada = el('section', {className: 'hero'}, el('div', {className: 'dice'}, el('h1', {textContent: 'La Biblia, capítulo a capítulo'}),
-    el('p', {textContent: `${numerar(total)} estudios para leer aquí o descargar en PDF.`}),
+    el('p', {textContent: `${numerar(total)} estudios para leer aquí o descargar en PDF. Escritos con inteligencia artificial y sin revisión de especialistas.`}),
     el('label', {htmlFor: 'buscar', textContent: 'Buscar por capítulo o tema'}), buscar, seguir()), escena);
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
@@ -193,14 +154,141 @@ function verInicio() {
 }
 
 function verLibro(l) {
-  const g = indice.find(x => x.libros.includes(l)), [f, p] = ARTE[l.id] || ARTE[g.titulo] || ['rollo'];
+  const {leidos} = Notas.leer(), g = indice.find(x => x.libros.includes(l)), [f, p] = ARTE[l.id] || ARTE[g.titulo] || ['rollo'];
+  const ya = l.caps.filter(c => leidos[`${l.id}-${c[0]}`]).length;
   document.title = l.nombre;
   vista.className = 'libro';
   vista.replaceChildren(
     el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#', className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre}),
-      el('p', {textContent: l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`})), el('div', {className: 'escena'}, fondo(f), p ? figura(p) : '')),
-    el('div', {className: 'ancho'}, l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2], textContent: c[0]}))) : '',
+      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')})), el('div', {className: 'escena'}, fondo(f), p ? figura(p) : '')),
+    el('div', {className: 'ancho'}, l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2] + (leidos[`${l.id}-${c[0]}`] ? ' (leído)' : ''), className: leidos[`${l.id}-${c[0]}`] ? 'ya' : '', textContent: c[0]}))) : '',
       listaCaps(l.caps.map(c => [l, c]))));
+}
+
+// ---------- Curiosidades ----------
+const CLASES = {'Está en el texto': 'f', 'No está claro': 'p', 'Lectura posterior': 'v', 'No tiene base': 'd', 'Ideas raras o difíciles': 'i'};
+async function verCuriosidades() {
+  const mio = turno;
+  document.title = 'Curiosidades';
+  vista.className = 'curiosas';
+  vista.replaceChildren(el('p', {className: 'espera', textContent: 'Abriendo…'}));
+  let casos;
+  try { casos = JSON.parse(await leer('curiosidades')); }
+  catch (e) {
+    console.error(e);
+    if (mio === turno) vista.replaceChildren(el('p', {className: 'espera', textContent: 'No se pudo abrir. Revisa la conexión y recarga la página.'}));
+    return;
+  }
+  if (mio !== turno) return;
+  let clase = '', zona = '';
+  const AT = new Set((indice.find(g => g.titulo === 'Antiguo Testamento')?.libros || []).map(l => l.id));
+  const fichas = casos.map(c => {
+    const d = el('details', {className: 'caso'}, el('summary', {}, el('span', {className: 'tx'}, el('b', {textContent: c.caso.replace(/ \((?:v\. )?[\d:, y-]+\)$/, '')}),
+      el('span', {className: 'don', textContent: c.donde + (/ \(((?:v\. )?[\d:, y-]+)\)$/.exec(c.caso) ? ', ' + / \(((?:v\. )?[\d:, y-]+)\)$/.exec(c.caso)[1] : '')})),
+      el('span', {className: 'k c-' + CLASES[c.clase], textContent: c.clase === 'Ideas raras o difíciles' ? 'Idea rara' : c.clase})));
+    d.ontoggle = () => {
+      if (!d.open || d.children.length > 1) return;
+      const t = el('div', {className: 'estudio', innerHTML: c.html});
+      t.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+      d.append(el('div', {className: 'den'}, t, el('a', {className: 'boton', href: `#${c.libro}-${c.cap}`, textContent: 'Leer ' + c.donde})));
+    };
+    return {c, d, busca: sinTildes(c.caso + ' ' + c.donde)};
+  });
+  const cuenta = el('p', {className: 'ui cuenta'}), lista = el('div', {className: 'casos'});
+  const buscar = el('input', {type: 'search', id: 'buscar', placeholder: 'Babel, 666, Salmo 119…', autocomplete: 'off'});
+  const pintar = () => {
+    const q = sinTildes(buscar.value).split(/\s+/).filter(Boolean);
+    const hay = fichas.filter(f => (!clase || f.c.clase === clase) && (!zona || AT.has(f.c.libro) === (zona === 'at')) && q.every(x => f.busca.includes(x)));
+    cuenta.textContent = hay.length === 1 ? '1 caso' : hay.length ? `${hay.length} casos` : 'No hay ningún caso con eso. Prueba con otra palabra o quita un filtro.';
+    lista.replaceChildren(...hay.map(f => f.d));
+  };
+  const chips = (nombre, ops, poner) => {
+    const g = el('div', {className: 'chips'}, ...ops.map(([v, t], i) => {
+      const b = el('button', {type: 'button', textContent: t, onclick: () => { poner(v); g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pintar(); }});
+      b.setAttribute('aria-pressed', !i);
+      return b;
+    }));
+    g.setAttribute('role', 'group'); g.setAttribute('aria-label', nombre);
+    return g;
+  };
+  const n = k => casos.filter(c => c.clase === k).length;
+  buscar.oninput = pintar;
+  pintar();
+  vista.replaceChildren(el('div', {className: 'ancho'}, el('h1', {textContent: 'Curiosidades'}),
+    el('p', {className: 'entrada', textContent: 'Juegos de palabras, claves, letras raras e ideas que suenan extrañas. Cada caso dice de dónde sale y qué valor tiene.'}),
+    el('label', {htmlFor: 'buscar', textContent: 'Buscar un caso'}), buscar,
+    chips('Valor', [['', `Todo ${casos.length}`], ...Object.keys(CLASES).map(k => [k, `${k === 'Ideas raras o difíciles' ? 'Ideas raras' : k} ${n(k)}`])], v => { clase = v; }),
+    chips('Testamento', [['', 'Toda la Biblia'], ['at', 'Antiguo'], ['nt', 'Nuevo']], v => { zona = v; }),
+    cuenta, lista));
+}
+
+// ---------- Sugerencias ----------
+function verSugerencias(sub) {
+  document.title = 'Sugerencias';
+  vista.className = 'sugiere';
+  const m = /^([a-z0-9_]+)-(\d+)$/.exec(sub), l = m && libros().find(x => x.id === m[1]), c = l && l.caps.find(x => x[0] === +m[2]);
+  const texto = el('textarea', {id: 'mensaje', rows: 7, required: true, maxLength: 5000});
+  const sobre = el('input', {type: 'text', id: 'sobre', value: c ? c[2] : '', placeholder: 'Rut 2, el mapa, la página…', maxLength: 120});
+  const estado = el('p', {className: 'ui'}), enviar = el('button', {className: 'fuerte', textContent: CLAVE_FORMULARIO ? 'Enviar' : 'Seguir en GitHub'});
+  estado.setAttribute('role', 'status');
+  const campo = (e, t) => [el('label', {htmlFor: e.id, textContent: t}), e];
+  const correo = el('input', {type: 'email', id: 'correo', autocomplete: 'email', maxLength: 200}), trampa = el('input', {type: 'checkbox', hidden: true, tabIndex: -1});
+  const f = el('form', {}, ...campo(sobre, '¿Sobre qué es? (opcional)'), ...campo(texto, 'Tu sugerencia o el error que has visto'),
+    ...(CLAVE_FORMULARIO ? campo(correo, 'Tu correo, si quieres respuesta (opcional)') : []), trampa,
+    el('p', {className: 'menor', textContent: CLAVE_FORMULARIO ? 'El mensaje llega por correo al autor a través de Web3Forms. No se publica.'
+      : 'Se abrirá GitHub con el texto ya puesto. Necesitas una cuenta, y el mensaje se verá en público: no pongas datos personales.'}),
+    enviar, estado);
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    if (!texto.value.trim()) { estado.textContent = 'Escribe primero el mensaje.'; return; }
+    if (!CLAVE_FORMULARIO) {
+      open(`${REPO}/issues/new?` + new URLSearchParams({title: 'Sugerencia' + (sobre.value.trim() ? ': ' + sobre.value.trim() : ''), body: texto.value.trim()}), '_blank', 'noopener');
+      return;
+    }
+    enviar.disabled = true;
+    estado.textContent = 'Enviando…';
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({access_key: CLAVE_FORMULARIO, subject: 'Estudios bíblicos: ' + (sobre.value.trim() || 'sugerencia'), from_name: 'Estudios bíblicos', message: texto.value.trim(), ...(correo.value ? {email: correo.value} : {}), botcheck: trampa.checked})});
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error(d.message || r.status);
+      f.replaceChildren(el('p', {textContent: 'Enviado. Gracias por escribir.'}));
+    } catch (e) {
+      console.error(e);
+      estado.textContent = 'No se pudo enviar. Tu texto sigue aquí: vuelve a intentarlo en un momento.';
+      enviar.disabled = false;
+    }
+  };
+  vista.replaceChildren(el('div', {className: 'ancho'}, el('h1', {textContent: 'Sugerencias'}),
+    el('p', {className: 'entrada', textContent: 'Errores, dudas o ideas para mejorar los estudios y la página.'}), f));
+}
+
+// ---------- Acerca de ----------
+function verAcerca() {
+  document.title = 'Acerca de';
+  vista.className = 'acerca';
+  const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  vista.replaceChildren(el('div', {className: 'ancho', innerHTML: `<h1>Acerca de</h1>
+<p class="entrada">Estudios personales de Anthonny Flores Rojas, redactados con inteligencia artificial.</p>
+<h2>Léelos con cuidado</h2>
+<p>Los textos los ha escrito Claude, una inteligencia artificial, a partir de las fuentes que cada capítulo cita al final. <b>Ningún especialista ha revisado los estudios ni las traducciones del hebreo, el arameo, el griego y el ge'ez.</b> Puede haber errores.</p>
+<p>Las etiquetas dicen cuánto se sostiene cada dato: <span class="k f">Firme</span> <span class="k p">Probable</span> <span class="k d">Discutida</span>. Los datos con <span class="k v">Por comprobar</span> todavía no se han contrastado con una fuente.</p>
+<p>¿Has visto un fallo? <a href="#sugerencias">Escríbelo en Sugerencias</a>.</p>
+<h2>Textos y datos</h2>
+<ul><li>Reina-Valera 1909, de dominio público.</li>
+<li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
+<li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
+<li>Septuaginta de Swete: First1KGreek, ${a('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.</li>
+<li>Textos de Qumrán: transcripción de Martin G. Abegg, Jr., en ETCBC/dss, ${a('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')}, sin uso comercial.</li>
+<li>1 Enoc y Jubileos en ge'ez: Beta maṣāḥǝft, Universidad de Hamburgo, CC BY-SA 4.0.</li></ul>
+<p>Cada capítulo lleva al final sus fuentes completas.</p>
+<h2>Dibujos, fotos y letra</h2>
+<ul><li>Los personajes están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
+<li>Cada foto de la línea del tiempo lleva al pie su autor y su licencia.</li>
+<li>La idea del mapa de arcos viene del de Chris Harrison y Christoph Römhild.</li>
+<li>Letra: Newsreader e Inter, con licencia SIL Open Font License.</li></ul>
+<h2>Tus datos</h2>
+<p>Tus notas, favoritos y capítulos leídos se quedan en tu dispositivo. La página no usa cookies ni cuenta las visitas. La aloja GitHub, que ve las conexiones como cualquier servidor.</p>`}));
 }
 
 function pasos(l, c) {
@@ -217,7 +305,7 @@ async function verCapitulo(l, c) {
   vista.className = 'lectura';
   vista.replaceChildren(el('p', {textContent: 'Abriendo ' + c[2] + '…'}));
   let html;
-  try { html = await leer(c[1]); }
+  try { html = await leer(c[1].slice(0, -3)); }
   catch (e) {
     if (mio !== turno) return;
     console.error(e);
@@ -242,14 +330,17 @@ async function verCapitulo(l, c) {
     ap.after(d);
     while (d.nextSibling) d.append(d.nextSibling);
   }
-  vista.replaceChildren(pasos(l, c), art, botonPdf(c), pasos(l, c));
-  art.querySelector('.portada')?.append(botonPdf(c));
+  vista.replaceChildren(pasos(l, c), art, pasos(l, c));
+  const aqui = `${l.id}-${c[0]}`;
+  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), Notas.favorito(aqui), botonPdf(c)));
+  art.after(Notas.leido(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
+  Notas.montar(art, aqui, c[2]);
   ultimo.poner(`${l.id}-${c[0]}`);
   avanzar();
 }
 
 // ---------- Módulos (mapa de referencias, línea del tiempo) ----------
-const MODULOS = {mapa: 'Mapa de referencias', linea: 'Línea del tiempo'};
+// Cada módulo trae su ficha (modulo.json): {id, titulo, resumen, orden, portada}.
 let modulos = [], desmontar = null, abierto = '';
 
 function cerrarModulo() {
@@ -260,6 +351,9 @@ function cerrarModulo() {
   try { f?.(); } catch (e) { console.error(e); }
 }
 
+const TIPOS = {svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp'};
+const traerModulo = async (id, n) => (await traer(`${id}/${n}`)).arrayBuffer();
+
 async function verModulo(id, sub) {
   const mio = turno, urls = [], raiz = el('div', {className: 'mod-' + id}, el('p', {className: 'espera', textContent: 'Abriendo…'}));
   let limpiar = null, cerrado = false, avisarTema = null;
@@ -267,15 +361,11 @@ async function verModulo(id, sub) {
   addEventListener('tema', alTema);
   abierto = id;
   desmontar = () => { cerrado = true; removeEventListener('tema', alTema); limpiar?.(); urls.forEach(u => URL.revokeObjectURL(u)); };
-  document.title = MODULOS[id];
+  document.title = modulos.find(m => m.id === id).titulo;
   vista.className = '';
   document.body.classList.add('con-modulo');
   vista.replaceChildren(raiz);
-  const datos = async n => {
-    const claro = await descifrar(`${id}/${n}`);
-    return new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  };
-  const TIPOS = {svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp'};
+  const datos = n => traerModulo(id, n);
   const ctx = {
     sub, leer: datos,
     get tema() { return document.documentElement.dataset.tema; },
@@ -291,12 +381,14 @@ async function verModulo(id, sub) {
       const l = libros().find(x => x.id === libro), c = l && l.caps.find(x => x[0] === +cap);
       return c ? enlaceCap(l, c) : null;
     },
+    hay: m => m === 'curiosidades' || modulos.some(x => x.id === m),
+    leidos: () => new Set(Object.keys(Notas.leer().leidos)),
     ponerSub: s => { if (!cerrado) { ctx.sub = s; history.replaceState(null, '', '#' + id + (s ? '-' + s : '')); } },
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=a223b0cec1`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=a223b0cec1`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=05e8784d3a`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=05e8784d3a`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -311,10 +403,17 @@ async function verModulo(id, sub) {
 function ruta() {
   if (!indice) return;
   turno++;
-  document.querySelectorAll('#menu a').forEach(a => a.toggleAttribute('aria-current', location.hash.startsWith(a.hash)));
+  document.querySelectorAll('#menu a').forEach(a => a.toggleAttribute('aria-current', !!a.hash && location.hash.startsWith(a.hash)));
   const mm = /^#([a-z]+)(?:-([a-z0-9_-]+))?$/.exec(location.hash);
   cerrarModulo();
-  if (mm && modulos.includes(mm[1])) { scrollTo(0, 0); return verModulo(mm[1], mm[2] || ''); }
+  if (mm && modulos.some(m => m.id === mm[1])) { Voz.parar(); Notas.cerrar(); scrollTo(0, 0); return verModulo(mm[1], mm[2] || ''); }
+  Voz.parar();
+  Notas.cerrar();
+  scrollTo(0, 0);
+  if (mm && mm[1] === 'curiosidades') return verCuriosidades();
+  if (mm && mm[1] === 'notas') return Notas.ver();
+  if (mm && mm[1] === 'sugerencias') return verSugerencias(mm[2] || '');
+  if (mm && mm[1] === 'acerca') return verAcerca();
   const m = /^#([a-z0-9_]+)(?:-(\d+))?$/.exec(location.hash);
   const l = m && libros().find(x => x.id === m[1]);
   const c = l && m[2] && l.caps.find(x => x[0] === +m[2]);
@@ -330,44 +429,26 @@ function avanzar() {
 }
 addEventListener('scroll', avanzar, {passive: true});
 
-// ---------- Entrada y salida ----------
-async function entrar(k) {
-  const d = JSON.parse(await leer('indice', k));
-  indice = d.grupos;
-  modulos = d.modulos.filter(m => m in MODULOS);
-  llave = k;
-  $('menu').replaceChildren(...modulos.map(m => el('a', {href: '#' + m, textContent: MODULOS[m]})));
-  $('entrada').hidden = true;
-  $('app').hidden = false;
-  ruta();
-}
-
-$('puerta').onsubmit = async ev => {
-  ev.preventDefault();
-  const aviso = $('aviso');
-  $('abrir').disabled = true;
-  aviso.textContent = 'Comprobando la clave…';
+// ---------- Arranque ----------
+async function empezar() {
   try {
-    const k = await abrirLlave($('clave').value);
-    await entrar(k);
-    if ($('recordar').checked) await guardar(k);
-    $('clave').value = '';
-    aviso.textContent = '';
+    const d = JSON.parse(await leer('indice'));
+    indice = d.grupos;
+    modulos = d.modulos;
   } catch (e) {
     console.error(e);
-    aviso.textContent = e instanceof ClaveMala ? 'Esa clave no es correcta.'
-      : e.estado === 404 ? 'La página todavía no tiene clave puesta.'
-      : !self.crypto?.subtle || !self.DecompressionStream ? 'Este navegador es muy antiguo. Actualízalo o prueba con otro.'
-      : 'No se pudo abrir. Revisa la conexión y vuelve a intentarlo.';
-  } finally { $('abrir').disabled = false; }
-};
-$('ver').onclick = () => {
-  const ver = $('clave').type === 'password';
-  $('clave').type = ver ? 'text' : 'password';
-  $('ver').textContent = ver ? 'Ocultar' : 'Ver';
-  $('ver').setAttribute('aria-pressed', ver);
-};
-$('salir').onclick = async () => { await olvidar(); ultimo.poner(null); location.replace(location.pathname); };
+    vista.replaceChildren(el('div', {className: 'ancho'}, el('p', {textContent: self.DecompressionStream ? 'No se pudo abrir la página. Revisa la conexión.' : 'Este navegador es muy antiguo. Actualízalo o prueba con otro.'}),
+      el('button', {type: 'button', textContent: 'Reintentar', onclick: empezar})));
+    return;
+  }
+  const entradas = [['#', 'Libros', 'solo-menu'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#curiosidades', 'Curiosidades'], ['#notas', 'Mis notas'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
+  $('menu').replaceChildren(...entradas.map(([h, t, c = '']) => el('a', {href: h, textContent: t, className: c})));
+  ruta();
+}
+const menu = abierto => { document.body.classList.toggle('menu-abierto', abierto); $('abrir-menu').setAttribute('aria-expanded', abierto); };
+$('abrir-menu').onclick = () => menu(!document.body.classList.contains('menu-abierto'));
+addEventListener('click', e => { if (!e.target.closest('header') || e.target.closest('#menu a')) menu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 addEventListener('hashchange', ruta);
 function rotularTema() {
   const t = document.documentElement.dataset.tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
@@ -377,8 +458,6 @@ document.querySelectorAll('.tema').forEach(b => { b.onclick = cambiarTema; });
 addEventListener('tema', rotularTema);
 rotularTema();
 
-guardada().then(async k => {
-  if (!k) return;
-  // Si la clave cambió, la llave guardada ya no abre el índice y hay que escribir la nueva.
-  try { await entrar(k); } catch (e) { if (e.name === 'OperationError') await olvidar(); }
-});
+// La versión con clave guardaba aquí la llave.
+try { indexedDB.deleteDatabase('estudios-biblicos'); } catch {}
+empezar();

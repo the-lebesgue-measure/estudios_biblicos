@@ -16,7 +16,8 @@ function crear(tag, clase, texto, padre) {
 const anio = y => { const n = Math.round(Math.abs(y)); return y < 0 ? n + ' a. C.' : (n || 1) + ' d. C.'; };
 
 export async function montar(raiz, ctx) {
-  const [D, S, F] = await Promise.all([ctx.leerJSON('linea.json'), ctx.leerJSON('dibujos.json'), ctx.leerJSON('fotos.json').catch(() => [])]);
+  const LETRA = getComputedStyle(raiz).fontFamily || 'system-ui,sans-serif';
+  const [D, S, F, I] = await Promise.all([ctx.leerJSON('linea.json'), ctx.leerJSON('dibujos.json'), ctx.leerJSON('fotos.json').catch(() => []), ctx.leerJSON('ilus.json').catch(() => ({}))]);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nombres = new Map(ctx.libros.map(l => [l.id, l.nombre]));
 
@@ -76,7 +77,15 @@ export async function montar(raiz, ctx) {
   todos.forEach(e => { if (e.fotos) { const m = crear('span', 'cam', null, e.d.parentNode); m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.500-2.500h5L16 7h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="12.800" r="3.600"/></svg>'; e.el.setAttribute('aria-label', e.el.getAttribute('aria-label') + ', con foto'); } });
   // orden de lectura = orden del tiempo
   todos.forEach(e => { e.el.hidden = true; (e.m ? capa2 : capa).append(e.el); });
-  const pintarDib = (caja, id) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 120 120'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = S[id] || ''; caja.replaceChildren(s); };
+  const ilus = new Map();
+  const pintarDib = (caja, id) => {
+    if (!I[id]) return pintarSvg(caja, id);
+    const m = document.createElement('img'); m.alt = ''; m.className = 'ilu'; m.draggable = false; m.decoding = 'async';
+    if (!ilus.has(id)) ilus.set(id, ctx.imagen('i-' + id + '.webp'));
+    ilus.get(id).then(u => { m.onload = () => m.classList.add('ya'); m.src = u; }, () => { ilus.delete(id); pintarSvg(caja, id); });
+    caja.replaceChildren(m);
+  };
+  const pintarSvg = (caja, id) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 120 120'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = S[id] || ''; caja.replaceChildren(s); };
 
   // --- medidas
   let W = 0, H = 0, tamM = 66, tam = 80, filaH = 118, filas = 3, escena = 400, ejeH = 44, altoCarr = 0, k0 = 1, kM = 10, k = 0, cx = U / 2, sy = 0, sel = null, dpr = 1;
@@ -170,7 +179,7 @@ export async function montar(raiz, ctx) {
     nubes(x0, x1, y, des) { const p = 260, i0 = Math.floor((x0 - des) / p) - 1; for (let i = i0; i * p + des < x1 + 80; i++) { const x = i * p + des + (i * 53 % 90), yy = 18 + ((i * 37 % 60) + 60) % 60 * y / 130, s = .7 + ((i * 17 % 5) + 5) % 5 * .12; g2.beginPath(); g2.roundRect(x - 34 * s, yy, 68 * s, 11 * s, 6 * s); g2.arc(x - 9 * s, yy + 2, 12 * s, 0, 7); g2.arc(x + 10 * s, yy + 3, 9 * s, 0, 7); g2.fill(); } },
     libros(x0, x1, y) { this.cada(x0, x1, 130, (x, i) => [[-40, 14, 46], [-24, 18, 56], [-4, 12, 40], [10, 20, 60 - i % 2 * 12], [32, 14, 48]].forEach(q => g2.fillRect(x + q[0], y - q[2], q[1], q[2]))); },
   };
-  const FU = "600 11.5px system-ui,sans-serif";
+  const FU = ('600 11.5px ' + LETRA);
   const anchos = new Map();
   const ancho = (t, f) => { const c = f + t; let v = anchos.get(c); if (v == null) { g2.font = f; v = g2.measureText(t).width; anchos.set(c, v); } return v; };
   function pegado(t, f, x0, x1, y, margen = 7) { // texto que sigue visible mientras su franja lo esté
@@ -220,14 +229,14 @@ export async function montar(raiz, ctx) {
         for (const e of D.eras) { const a = Math.max(0, px(e.a)), b = Math.min(W, px(e.b)); if (b <= a) continue; g2.fillStyle = e.v[3]; g2.fillRect(a, T, b - a + .6, altoM); g2.fillStyle = 'rgba(15,18,40,.34)'; g2.fillRect(a, T, b - a + .6, altoM); }
         g2.fillStyle = 'rgba(255,255,255,.13)'; for (const x of guias) g2.fillRect(Math.round(x), T, 1, altoM);
         g2.fillStyle = 'rgba(255,255,255,.1)'; g2.fillRect(0, T + 22 + tamM - 5, W, altoM - 17 - tamM);
-        g2.fillStyle = '#fff'; g2.font = '700 12.5px system-ui,sans-serif'; g2.fillText('Mientras tanto, en el resto del mundo', 10, T + 12);
-        if (x0b > 330) { g2.fillStyle = 'rgba(255,255,255,.85)'; pegado('Los orígenes no tienen fecha que comparar', '500 13px system-ui,sans-serif', px(0), x0b, T + 22 + tamM / 2, 10); }
+        g2.fillStyle = '#fff'; g2.font = ('700 12.5px ' + LETRA); g2.fillText('Mientras tanto, en el resto del mundo', 10, T + 12);
+        if (x0b > 330) { g2.fillStyle = 'rgba(255,255,255,.85)'; pegado('Los orígenes no tienen fecha que comparar', ('500 13px ' + LETRA), px(0), x0b, T + 22 + tamM / 2, 10); }
       }
       // las vidas de Génesis 5 y 11
       if (x0b > 170) {
         g2.save(); g2.beginPath(); g2.rect(0, Math.max(y0, T + altoM), Math.min(W, x0b), H); g2.clip();
-        g2.fillStyle = tema.tinta; pegado('Las vidas de Génesis, una junto a otra', '700 13px system-ui,sans-serif', px(0), x0b, T + altoM + 22, 10);
-        g2.fillStyle = tema.suave; pegado('Años desde Adán, según el texto hebreo', '500 11.5px system-ui,sans-serif', px(0), x0b, T + altoM + 40, 10);
+        g2.fillStyle = tema.tinta; pegado('Las vidas de Génesis, una junto a otra', ('700 13px ' + LETRA), px(0), x0b, T + altoM + 22, 10);
+        g2.fillStyle = tema.suave; pegado('Años desde Adán, según el texto hebreo', ('500 11.5px ' + LETRA), px(0), x0b, T + altoM + 40, 10);
         const dil = porId.get('noe'), xd = px(dil.u);
         g2.strokeStyle = tema.noche ? '#7cc4e4' : '#2b7fa8'; g2.lineWidth = 2; g2.setLineDash([5, 4]); g2.beginPath(); g2.moveTo(xd, T + altoM + YV - 6); g2.lineTo(xd, T + altoM + YV + D.vidas.length * FV); g2.stroke(); g2.setLineDash([]);
         g2.fillStyle = g2.strokeStyle; g2.font = FU; g2.fillText('Diluvio', xd + 5, T + altoM + YV + D.vidas.length * FV + 3);
@@ -245,10 +254,10 @@ export async function montar(raiz, ctx) {
       g2.beginPath(); g2.rect(x0b > 170 ? x0b : 0, Math.max(y0, T + altoM), W + 1, H); g2.clip();
       for (const g of D.grupos) {
         if (T + g.y > H) break;
-        g2.fillStyle = tema.tinta; g2.font = '700 13px system-ui,sans-serif'; g2.fillText(g.n, xn, T + g.y + 17);
+        g2.fillStyle = tema.tinta; g2.font = ('700 13px ' + LETRA); g2.fillText(g.n, xn, T + g.y + 17);
         for (const c of g.c) {
           const y = T + c.y; if (y > H || y + FH < y0) continue;
-          if (c.n) { g2.fillStyle = tema.suave; g2.font = '600 10.5px system-ui,sans-serif'; g2.fillText(c.n, xn, T + c.cy + 6); }
+          if (c.n) { g2.fillStyle = tema.suave; g2.font = ('600 10.5px ' + LETRA); g2.fillText(c.n, xn, T + c.cy + 6); }
           c.s.forEach((s, n) => {
             const a = px(s.a), b = px(s.b); if (b < 0 || a > W) return;
             const w = Math.max(b - a - 1, 1.5);
@@ -269,7 +278,7 @@ export async function montar(raiz, ctx) {
     for (const e of D.eras) {
       const a = Math.max(0, px(e.a)), b = Math.min(W, px(e.b)); if (b <= a) continue;
       g2.fillStyle = e.v[4]; g2.fillRect(a, ejeY, b - a + .6, ejeH);
-      g2.fillStyle = '#fff'; pegado(e.n, '700 13px system-ui,sans-serif', a, b, ejeY + 14) || pegado(e.c, '700 11.5px system-ui,sans-serif', a, b, ejeY + 14, 3);
+      g2.fillStyle = '#fff'; pegado(e.n, ('700 13px ' + LETRA), a, b, ejeY + 14) || pegado(e.c, ('700 11.5px ' + LETRA), a, b, ejeY + 14, 3);
     }
     marcas(ejeY);
     if (sel) {
@@ -343,7 +352,7 @@ export async function montar(raiz, ctx) {
 
   let chipOn = -1, guias = [], textos = [];
   const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500];
-  const FM = '500 11px system-ui,sans-serif';
+  const FM = ('500 11px ' + LETRA);
   function calcular() { // años redondos que caben; las mismas marcas guían el eje y los carriles
     const xs = []; textos = []; let ult = -1e9;
     for (let i = 1; i < E.length; i++) {
