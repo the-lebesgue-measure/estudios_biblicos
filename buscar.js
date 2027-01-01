@@ -65,7 +65,7 @@ const Buscar = (() => {
     let salta = false, top = null, puntos = 0;
     for (const n of raiz.querySelectorAll('h2,p,li,td,.rv')) {
       if (n.tagName === 'H2') { salta = FUERA.test(n.textContent); continue; }
-      if (salta || n.closest('.indice,.rot,.portada') || n.querySelector('p,li,td')) continue;
+      if (salta || n.closest('.indice,.rot,.portada,.preg') || n.querySelector('p,li,td')) continue;
       const t = llano(n.textContent), x = res.reduce((s, r) => s + (t.search(r) >= 0 ? 1 : 0), 0) + (n.tagName === 'TD' ? -.5 : 0);
       if (x > puntos) { puntos = x; top = n; if (x === ps.length) break; }
     }

@@ -202,3 +202,5 @@ select{min-height:44px;min-width:0;flex:0 1 150px;border:1px solid var(--linea);
 .traducidos{margin:0 0 48px;padding:28px 22px;border:1px solid var(--linea);border-radius:22px}.traducidos h2{margin:0;font-size:clamp(28px,7vw,38px)}.traducidos p{margin:8px 0 20px;color:var(--suave);max-width:36em}.traducidos div{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:699px){.cabecera .dice{z-index:2}.cabecera h1.larga{font-size:min(34px,8.2vw)}}
 @media(min-width:1200px){.gente{--h:min(28.5vw,430px)}.gente a{margin:0 calc(var(--h)*-.084)}.gente .n3{display:block}}
+/* Preguntas al final del capítulo (preguntas.py) */
+.preg{border-bottom:1px solid var(--linea)}.preg summary{padding:11px 0;color:var(--tinta);font:500 18px/1.4 var(--titulo)}.preg summary::marker{color:var(--vino)}#vista .preg p{margin:0 0 16px;padding-left:20px;color:var(--suave)}
