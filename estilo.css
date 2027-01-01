@@ -50,14 +50,16 @@ h1,h2,h3{text-wrap:balance}
 .seguir{display:inline-flex;gap:10px;align-items:baseline;min-height:44px;margin-top:12px;color:var(--tinta);font-size:18px;line-height:44px;text-decoration:none}.seguir span{font:14px var(--letra);color:var(--suave)}.seguir:hover{text-decoration:underline}
 .hero .escena{height:clamp(300px,86vw,400px)}
 .hero .escena .fondo{height:74%;transform:translateX(calc(var(--x,0)*-14px));transition:transform .5s ease-out;width:calc(100% + 30px);left:-15px}
-.hero .escena img{height:94%;left:50%;transform:translateX(calc(-101% + var(--x,0)*18px))}.hero .escena img.jesus{transform:translateX(calc(1% + var(--x,0)*26px))}
+.hero{position:relative}.hero .escena img{width:88%;height:92%;left:6%;object-fit:contain;object-position:50% 100%;transform:translateX(calc(var(--x,0)*22px))}
+.rotulo{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px 12px;border-top:1px solid var(--linea);background:var(--fondo)}.rotulo[hidden]{display:none}.rotulo a{font:20px var(--titulo);color:var(--tinta);text-decoration:none;min-height:44px;display:flex;align-items:center}.rotulo a:hover{text-decoration:underline}.rotulo button{font-size:14px;min-height:40px;white-space:nowrap}
 @media(min-width:900px){
 .hero{grid-template-columns:minmax(0,1fr);min-height:min(660px,calc(100svh - 60px));align-items:center;position:relative}
 .hero .dice{padding:56px 0 110px var(--borde);max-width:calc(var(--borde) + 560px);z-index:2}
 .hero h1{font-size:clamp(60px,6.4vw,92px)}
 .hero .escena{position:absolute;inset:0;height:auto}
 .hero .escena .fondo{height:52%}
-.hero .escena img{height:88%;left:auto;right:calc(var(--borde) + 300px);transform:translateX(calc(var(--x,0)*18px))}.hero .escena img.jesus{right:calc(var(--borde) - 30px);transform:translateX(calc(var(--x,0)*26px))}
+.hero .escena img{height:80%;bottom:64px;width:min(44vw,600px);left:auto;right:var(--borde)}.hero .escena .fondo{bottom:64px}
+.rotulo{position:absolute;left:0;right:0;bottom:0;height:64px;padding:0 var(--borde);justify-content:flex-end;gap:20px}
 .hero .escena::after{content:'';position:absolute;inset:0 50% 0 0;background:linear-gradient(90deg,var(--fondo) 55%,transparent)}
 }
 .hallado{padding:0 var(--borde)}#vista .hallado .ui{margin:26px 0 6px;color:var(--suave);font-size:15px}
@@ -71,8 +73,8 @@ h1,h2,h3{text-wrap:balance}
 .panel path{fill:none;stroke-width:1.3;stroke-opacity:.75;stroke-dasharray:1;transition:stroke-opacity .3s}.panel .barra{stroke:var(--suave);stroke-dasharray:none;stroke-width:1.4}
 .franjas{position:relative;display:flex;overflow:hidden}.franjas i{flex:1}.franjas i:nth-child(2){flex:1.5}.franjas i:nth-child(5),.franjas i:nth-child(9){flex:1.8}.franjas i:nth-child(6),.franjas i:nth-child(8){flex:.7}
 [data-tema=oscuro] .franjas i{filter:brightness(.72)}
-.franjas img{position:absolute;bottom:-22%;height:108%;transition:transform .45s cubic-bezier(.2,.8,.3,1)}.franjas .moises{left:3%}.franjas .david{left:35%}.franjas .jesus{right:3%}
-@media(hover:hover){.panel:hover{border-color:var(--tinta)}.panel:hover .franjas img{transform:translateY(-7%)}.panel:hover .jesus{transition-delay:.06s}.panel:hover path:not(.barra){animation:traza .9s calc(var(--i)*9ms) ease-out backwards}}
+.franjas img{position:absolute;bottom:-22%;height:108%;transition:transform .45s cubic-bezier(.2,.8,.3,1)}.franjas .noe{left:-3%;height:84%;bottom:-6%}.franjas .ester{left:45%}.franjas .david{right:2%}
+@media(hover:hover){.panel:hover{border-color:var(--tinta)}.panel:hover .franjas img{transform:translateY(-7%)}.panel:hover .david{transition-delay:.06s}.panel:hover path:not(.barra){animation:traza .9s calc(var(--i)*9ms) ease-out backwards}}
 @keyframes traza{from{stroke-dashoffset:1}}
 @media(min-width:700px){.paneles{grid-template-columns:1fr 1fr;gap:20px;margin:40px 0 56px}.panel>svg,.franjas{height:270px}}
 

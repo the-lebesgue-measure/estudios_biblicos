@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=13500f66ba#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=13500f66ba`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=48e9987b4e#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=48e9987b4e`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -55,12 +55,14 @@ const PARTES = {
 };
 const CORTOS = {'Antiguo Testamento': 'Antiguo', 'Nuevo Testamento': 'Nuevo', 'Solo en la Biblia católica y en las ortodoxas': 'Católicos y ortodoxos', 'Textos aparte: no son Biblia': 'Fuera de la Biblia'};
 // Dibujo de la cabecera de cada libro: [fondo, personaje]. Sin entrada propia, el de su grupo.
-const ARTE = {'Antiguo Testamento': ['ciudad'], 'Nuevo Testamento': ['ciudad', 'jesus'], '1enoc': ['sinai', 'enoc'], ester_griego: ['ciudad', 'ester']};
+const ARTE = {'Antiguo Testamento': ['ciudad'], 'Nuevo Testamento': ['ciudad', 'carta'], '1enoc': ['sinai', 'enoc'], ester_griego: ['ciudad', 'ester']};
 for (const [fondo, dibujo, ...ids] of [['sinai', 'abraham', 'genesis'], ['sinai', 'moises', 'exodo', 'levitico', 'numeros', 'deuteronomio'], ['sinai', 'jerico', 'josue'],
-  ['sinai', 'debora', 'jueces'], ['sinai', 'rut', 'rut'], ['ciudad', 'david', '1samuel', '2samuel', '1cronicas', 'salmos'], ['ciudad', 'salomon', '1reyes', '2cronicas', 'proverbios', 'eclesiastes', 'cantares'],
+  ['sinai', 'debora', 'jueces'], ['sinai', 'rut', 'rut'], ['sinai', 'goliat', '1samuel'], ['ciudad', 'david', '2samuel', '1cronicas', 'salmos'], ['ciudad', 'salomon', '1reyes', '2cronicas', 'proverbios', 'eclesiastes', 'cantares'],
   ['ciudad', 'eliseo', '2reyes'], ['ciudad', 'ester', 'ester'], ['sinai', 'job', 'job'], ['ciudad', 'isaias', 'isaias'], ['ciudad', 'jeremias', 'jeremias', 'lamentaciones'], ['sinai', 'oseas', 'oseas'],
-  ['sinai', 'amos', 'amos'], ['ciudad', 'jonas', 'jonas'], ['ciudad', 'miqueas', 'miqueas'], ['ciudad', 'habacuc', 'habacuc']]) ids.forEach(l => { ARTE[l] = [fondo, dibujo]; });
-const ANCHOS = new Set(['abraham', 'jerico', 'debora', 'rut', 'job', 'isaias', 'jeremias', 'oseas', 'amos', 'jonas', 'miqueas', 'habacuc']);
+  ['sinai', 'amos', 'amos'], ['ciudad', 'jonas', 'jonas'], ['ciudad', 'miqueas', 'miqueas'], ['ciudad', 'habacuc', 'habacuc'],
+  ['ciudad', 'esdras', 'esdras'], ['ciudad', 'nehemias', 'nehemias'], ['ciudad', 'daniel', 'daniel', 'daniel_griego'], ['ciudad', 'magos', 'mateo'], ['ciudad', 'tormenta', 'marcos'], ['ciudad', 'nacimiento', 'lucas'],
+  ['ciudad', 'samaritana', 'juan'], ['ciudad', 'pentecostes', 'hechos'], ['ciudad', 'evangelios', 'hebreos', 'santiago', '1pedro', '2pedro', '1juan', '2juan', '3juan', 'judas'], ['ciudad', 'patmos', 'apocalipsis']]) ids.forEach(l => { ARTE[l] = [fondo, dibujo]; });
+const ANCHOS = new Set(['abraham', 'jerico', 'debora', 'rut', 'job', 'isaias', 'jeremias', 'oseas', 'amos', 'jonas', 'miqueas', 'habacuc', 'goliat', 'esdras', 'nehemias', 'daniel', 'magos', 'tormenta', 'nacimiento', 'samaritana', 'pentecostes', 'carta', 'evangelios', 'patmos']);
 const numerar = n => n.toLocaleString('es', {useGrouping: 'always'}).replace(/\./g, '\u202f');
 
 function panelMapa() {
@@ -79,7 +81,7 @@ function panelLinea() {
   const d = el('div', {className: 'franjas'});
   d.setAttribute('aria-hidden', 'true');
   ['#2f6f86', '#b5683a', '#b98b3c', '#5d8a4c', '#a8434d', '#4d72ad', '#5a4a86', '#b8666d', '#4f9a78', '#cf7350'].forEach(c => d.append(el('i', {style: 'background:' + c})));
-  d.append(...['moises', 'david', 'jesus'].map(figura));
+  d.append(...['noe', 'ester', 'david'].map(figura));
   return d;
 }
 function panelLetras() {
@@ -128,12 +130,38 @@ function traducidos() {
     el('div', {}, a('/raw/main/antiguo_testamento/AntiguoTestamento.pdf', 'Antiguo Testamento (PDF, 23 MB)'), a('/raw/main/nuevo_testamento/NuevoTestamento.pdf', 'Nuevo Testamento (PDF, 8 MB)'), a('#libros', 'Libro por libro en GitHub')));
 }
 
+// Escenas de la portada: [título, capítulo, fondo, dibujos]. Cada visita empieza por una distinta.
+const ESCENAS = [['Adán y Eva', 'genesis-3', 'sinai', 'adan-eva'], ['Noé y el arca', 'genesis-6', 'sinai', 'noe'], ['Abraham y Sara', 'genesis-12', 'sinai', 'abraham'], ['Rebeca en el pozo', 'genesis-24', 'sinai', 'rebeca'],
+  ['Moisés', 'exodo-20', 'sinai', 'moises'], ['David y Goliat', '1samuel-17', 'sinai', 'goliat'], ['El rey David', '2samuel-5', 'ciudad', 'david'], ['Elías y el carro de fuego', '2reyes-2', 'sinai', 'carro'], ['Ester', 'ester-5', 'ciudad', 'ester'],
+  ['Los sabios de Oriente', 'mateo-2', 'ciudad', 'magos'], ['Jesús', 'juan-1', 'ciudad', 'jesus'], ['Pablo, camino de Damasco', 'hechos-9', 'ciudad', 'pablo']];
+let escenaActual = Math.floor(Math.random() * ESCENAS.length), relojEscena = 0;
+function escenario() {
+  const escena = el('div', {className: 'escena'}), rotulo = el('a'), otro = el('button', {type: 'button', textContent: 'Otra escena'});
+  const poner = () => {
+    const [t, cap, f, d] = ESCENAS[escenaActual];
+    escena.replaceChildren(fondo(f), figura(d));
+    rotulo.href = '#' + cap; rotulo.textContent = t;
+    new Image().src = `arte/${ESCENAS[(escenaActual + 1) % ESCENAS.length][3]}.webp?v=48e9987b4e`;
+  };
+  const pasar = () => { escenaActual = (escenaActual + 1) % ESCENAS.length; poner(); };
+  // Cambia sola hasta que alguien toca el botón o pone el ratón o el foco en el rótulo.
+  const parar = () => clearInterval(relojEscena);
+  const pie = el('div', {className: 'rotulo'}, rotulo, otro);
+  parar();
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) relojEscena = setInterval(() => { if (!escena.isConnected) return parar(); if (!document.hidden && scrollY < innerHeight) pasar(); }, 8000);
+  otro.onclick = () => { parar(); pasar(); };
+  pie.onpointerenter = parar;
+  pie.addEventListener('focusin', parar);
+  poner();
+  return [escena, pie];
+}
+
 function verInicio() {
   document.title = 'Estudios bíblicos';
   const buscar = el('input', {type: 'search', id: 'buscar', placeholder: 'Rut 1, esperanza, pacto…', autocomplete: 'off'});
   const res = el('div', {className: 'hallado'});
   const total = libros().reduce((s, l) => s + l.caps.length, 0);
-  const escena = el('div', {className: 'escena'}, fondo('ciudad'), figura('moises'), figura('jesus'));
+  const [escena, pie] = escenario();
   const saltos = el('div', {className: 'saltos', role: 'group'}, ...indice.map((g, i) => el('button', {type: 'button', textContent: CORTOS[g.titulo] || g.titulo,
     onclick: () => $('grupo' + i).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})})));
   saltos.setAttribute('aria-label', 'Ir a un grupo de libros');
@@ -145,7 +173,7 @@ function verInicio() {
     el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '.'));
   buscar.oninput = () => {
     const q = sinTildes(buscar.value).split(/\s+/).filter(Boolean);
-    todo.hidden = escena.hidden = q.length > 0;
+    todo.hidden = escena.hidden = pie.hidden = q.length > 0;
     res.replaceChildren();
     if (!q.length) return;
     const hay = libros().flatMap(l => l.caps.map(c => [l, c])).filter(([, c]) => {
@@ -158,7 +186,7 @@ function verInicio() {
   // Con ratón, los personajes se mueven un poco respecto al fondo.
   const portada = el('section', {className: 'hero'}, el('div', {className: 'dice'}, el('h1', {textContent: 'La Biblia, capítulo a capítulo'}),
     el('p', {textContent: `${numerar(total)} estudios para leer aquí o descargar en PDF. Escritos con inteligencia artificial y sin revisión de especialistas.`}),
-    el('label', {htmlFor: 'buscar', textContent: 'Buscar por capítulo o tema'}), buscar, seguir()), escena);
+    el('label', {htmlFor: 'buscar', textContent: 'Buscar por capítulo o tema'}), buscar, seguir()), escena, pie);
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
   vista.replaceChildren(portada, res, todo);
@@ -370,8 +398,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=13500f66ba`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=13500f66ba`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=48e9987b4e`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=48e9987b4e`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
