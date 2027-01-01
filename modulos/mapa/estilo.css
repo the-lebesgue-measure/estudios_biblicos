@@ -1,4 +1,4 @@
-.mod-mapa{--m-fondo:light-dark(#fbf7f2,#100c17);--m-tinta:light-dark(#2a2025,#f1ecf0);--m-suave:light-dark(#685b63,#b9adbd);--m-acento:light-dark(#8a1f3c,#f0c987);--m-sobre:light-dark(#fff,#241a10);--m-ficha:light-dark(#fff,#17121e);--m-control:light-dark(#ffffffe6,#1a1522d9);--m-borde:light-dark(#2a202526,#ffffff24);--m-tenue:light-dark(#2a20250f,#ffffff12);--m-toque:light-dark(#2a20251f,#ffffff1f);
+.mod-mapa{--m-fondo:light-dark(#fff,#000);--m-tinta:light-dark(#0a0a0a,#f4f4f4);--m-suave:light-dark(#5e5e5e,#a6a6a6);--m-acento:light-dark(#a8322c,#f2887d);--m-sobre:light-dark(#fff,#000);--m-ficha:light-dark(#fff,#000);--m-control:light-dark(#ffffffe6,#0a0a0ae0);--m-borde:light-dark(#2a202526,#ffffff24);--m-tenue:light-dark(#2a20250f,#ffffff12);--m-toque:light-dark(#2a20251f,#ffffff1f);
 position:relative;overflow:hidden;width:100%;height:100%;background:var(--m-fondo);color:var(--m-tinta);font:15px/1.45 system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 .mod-mapa *{box-sizing:border-box}
 .mod-mapa [hidden]{display:none}

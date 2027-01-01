@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';connect-src 'self';img-src 'self' data: blob:;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';connect-src 'self';font-src 'self';img-src 'self' data: blob:;base-uri 'none';form-action 'none'">
 <title>Estudios bíblicos</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="estilo.css?v=c6e3624c44">
-<script src="tema.js?v=c6e3624c44"></script>
+<link rel="stylesheet" href="estilo.css?v=a223b0cec1">
+<script src="tema.js?v=a223b0cec1"></script>
 </head>
 <body>
 <main id="entrada">
-  <button type="button" class="tema"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g class="sol" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g><path class="luna" fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button>
+  <button type="button" class="tema"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="sol" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g><path class="luna" fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button>
+  <div class="escena" aria-hidden="true"><svg class="fondo"><use href="arte/fondos.svg?v=a223b0cec1#ciudad"/></svg><img src="arte/moises.webp?v=a223b0cec1" alt=""><img src="arte/jesus.webp?v=a223b0cec1" alt=""></div>
   <form id="puerta">
     <h1>Estudios bíblicos</h1>
     <p>Escribe la clave para leerlos.</p>
@@ -25,10 +26,10 @@
   </form>
 </main>
 <div id="app" hidden>
-  <header><a href="#" id="inicio">Estudios bíblicos</a><div class="acciones"><button type="button" class="tema"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g class="sol" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g><path class="luna" fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button><button type="button" id="salir">Salir</button></div></header>
+  <header><a href="#" id="inicio">Estudios bíblicos</a><nav id="menu" aria-label="Secciones"></nav><div class="acciones"><button type="button" class="tema"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="sol" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g><path class="luna" fill="currentColor" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button><button type="button" id="salir">Salir</button></div><i id="avance" aria-hidden="true"></i></header>
   <main id="vista" tabindex="-1"></main>
 </div>
 <noscript>Esta página necesita JavaScript para descifrar los estudios.</noscript>
-<script src="app.js?v=c6e3624c44"></script>
+<script src="app.js?v=a223b0cec1"></script>
 </body>
 </html>

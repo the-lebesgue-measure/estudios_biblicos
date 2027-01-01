@@ -5,8 +5,8 @@ const PALETA = [[.50, .30, .90], [.70, .36, .86], [.32, .50, .95], [.16, .72, .7
 // En claro, los mismos tonos como tinta sobre papel.
 const TINTAS = [[.36, .16, .74], [.58, .18, .66], [.13, .32, .80], [.02, .47, .52], [.80, .14, .30], [.78, .42, .08], [.05, .50, .27], [.60, .50, .04]];
 const TEMAS = {
-  oscuro: {pal: PALETA, franja: '#100c17', barra1: '#a99dba', barra2: '#5f5470', marca: '#f0c987', aura: '#f0c98733', punto: '#fbe3b4', numero: '#cfc4d2', tinta: '#f1ecf0', suave: '#b9adbd', corte: '#54495c', base: '#ffffff40'},
-  claro: {pal: TINTAS, franja: '#fbf7f2', barra1: '#8d7a86', barra2: '#c5b6bf', marca: '#8a1f3c', aura: '#8a1f3c2b', punto: '#8a1f3c', numero: '#5d5058', tinta: '#2a2025', suave: '#685b63', corte: '#c9bac0', base: '#2a202566'},
+  oscuro: {pal: PALETA, franja: '#000000', barra1: '#a99dba', barra2: '#5f5470', marca: '#f2887d', aura: '#f2887d33', punto: '#ffd3cd', numero: '#cfc4d2', tinta: '#f1ecf0', suave: '#b9adbd', corte: '#54495c', base: '#ffffff40'},
+  claro: {pal: TINTAS, franja: '#ffffff', barra1: '#8d7a86', barra2: '#c5b6bf', marca: '#a8322c', aura: '#a8322c2b', punto: '#a8322c', numero: '#5d5058', tinta: '#2a2025', suave: '#685b63', corte: '#c9bac0', base: '#2a202566'},
 };
 const ULT = PALETA.length - 1;
 const tono = d => limitar(d ** .8, 0, 1) * ULT;
@@ -51,12 +51,12 @@ void main(){
   if(uHalo>0.) for(int i=0;i<5;i++){float w=float(i)*1.2566; vec2 d=vec2(cos(w),sin(w))/vec2(t);
     h+=textureLod(uT,q+d*5.,2.)*.11+textureLod(uT,q+d*18.,4.)*.09;}
   if(uClaro>.5){
-    vec3 papel=vec3(.984,.969,.949);
+    vec3 papel=vec3(1.);
     vec3 tinta=a.a>0.?viva(a):vec3(1.); float d=1.-exp(-uK*a.a*.9);
     o=vec4(papel*mix(vec3(1.),clamp(tinta,0.,1.),pow(d,1.2)*.94),1.); return;
   }
   float i=1.-exp(-uK*a.a), j=1.-exp(-uK*h.a*.5);
-  vec3 f=mix(vec3(.030,.024,.045),vec3(.062,.046,.088),exp(-q.y*2.2));
+  vec3 f=vec3(0.);
   vec3 c=viva(a), e=viva(h);
   // Las zonas con pocos arcos quedan tenues y los cruces brillan.
   vec3 v=f+c*pow(i,1.25)*1.02+e*j*.24+pow(i,6.)*vec3(.09,.08,.10);
