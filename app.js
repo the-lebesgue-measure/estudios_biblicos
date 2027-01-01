@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=2d334cd18f#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=2d334cd18f`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=8da12d1928#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=8da12d1928`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -143,7 +143,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=2d334cd18f`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=8da12d1928`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -160,7 +160,7 @@ function verInicio() {
     onclick: () => $('grupo' + i).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})})));
   saltos.setAttribute('aria-label', 'Ir a un grupo de libros');
   const todo = el('div', {className: 'todo'},
-    el('nav', {className: 'paneles'}, ...[...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Los Evangelios en 30 días, la Biblia en un año y otros, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
+    el('nav', {className: 'paneles'}, ...[...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Veintitrés planes: desde una semana hasta la Biblia en un año, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
     Escenas.portada(indice), traducidos(), saltos, ...indice.map(grupo),
@@ -386,8 +386,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=2d334cd18f`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=2d334cd18f`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=8da12d1928`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=8da12d1928`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);

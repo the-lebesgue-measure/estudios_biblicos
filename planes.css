@@ -1,7 +1,8 @@
 /* Planes de lectura (planes.js) */
 .lista-planes{display:grid;gap:14px}@media(min-width:700px){.lista-planes{grid-template-columns:1fr 1fr}}
 .lista-planes a{display:flex;flex-direction:column;padding:20px 22px;border:1px solid var(--linea);border-radius:18px;color:var(--tinta);text-decoration:none}.lista-planes a:hover{border-color:var(--tinta)}
-.lista-planes b{font-size:25px;font-weight:400;line-height:1.15;letter-spacing:-.01em}.lista-planes span{margin:8px 0 0;color:var(--suave);font-size:16.5px;line-height:1.4}.lista-planes small{font:14px var(--letra);color:var(--suave)}
+.lista-planes b{font-size:25px;font-weight:400;line-height:1.15;letter-spacing:-.01em}.lista-planes span{margin:8px 0 0;color:var(--suave);font-size:16.5px;line-height:1.4}.lista-planes small{margin-top:auto;padding-top:10px;font:14px var(--letra);color:var(--suave)}
+.lista-planes .barra-plan+small{margin:0;padding:0}
 .barra-plan{height:6px;margin:16px 0 8px;border-radius:3px;background:var(--linea);overflow:hidden}.barra-plan i{display:block;height:100%;background:var(--vino);transition:width .3s}
 #vista.planes h2{font-size:30px;margin:44px 0 12px}#vista.planes h3{font:600 15px/1.4 var(--letra);margin:22px 0 2px;color:var(--suave)}#vista .cuenta{color:var(--suave);font-size:15px}
 .planes .hoy{margin:26px 0 16px;padding:22px 22px 14px;border:1px solid var(--tinta);border-radius:20px}#vista.planes .hoy h2{margin:0 0 8px}

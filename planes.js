@@ -20,15 +20,47 @@ const Planes = (() => {
     return sale;
   }
   const juntar = (a, b) => a.map((x, i) => [...x, ...b[i]]);
+  // «genesis 1 3-5, exodo 14»: capítulos sueltos, en ese orden.
+  const lista = t => suelto(t.split(',').flatMap(x => { const [id, ...ns] = x.trim().split(' '); return ns.flatMap(n => { const [a, z = a] = n.split('-').map(Number); return Array.from({length: z - a + 1}, (_, i) => [id, a + i]); }); }));
+  const unoPorDia = t => () => lista(t).map(x => [x]);
+  const libro = id => caps(libros().filter(l => l.id === id));
+  // No se cambia el id de un plan que ya esté publicado: con él se guarda quién lo empezó.
   const PLANES = [
-    {id: 'semana', titulo: 'Primera semana', dias: 7, resumen: 'Un capítulo al día para empezar: la creación, el mar, el pastor, el siervo, el hijo perdido, la resurrección y el amor.',
-      hacer: () => suelto([['genesis', 1], ['exodo', 14], ['salmos', 23], ['isaias', 53], ['lucas', 15], ['juan', 20], ['1corintios', 13]]).map(x => [x])},
-    {id: 'evangelios', titulo: 'Los Evangelios en 30 días', dias: 30, resumen: 'Mateo, Marcos, Lucas y Juan, unos tres capítulos al día.', hacer: () => repartir(caps(libros().filter(l => EVANGELIOS.includes(l.id))), 30)},
-    {id: 'salmos', titulo: 'Los Salmos en 30 días', dias: 30, resumen: 'Los 150 salmos, repartidos por su largo.', hacer: () => repartir(caps(libros().filter(l => l.id === 'salmos')), 30)},
-    {id: 'proverbios', titulo: 'Proverbios en un mes', dias: 31, resumen: 'Un capítulo para cada día del mes.', hacer: () => caps(libros().filter(l => l.id === 'proverbios')).map(x => [x])},
-    {id: 'nuevo', titulo: 'El Nuevo Testamento en 90 días', dias: 90, resumen: 'De Mateo a Apocalipsis, unos tres capítulos al día.', hacer: () => repartir(caps(grupo('Nuevo')), 90)},
-    {id: 'catolicos', titulo: 'Los libros católicos en 50 días', dias: 50, resumen: 'Tobías, Judit, Macabeos, Sabiduría y los demás que están en la Biblia católica y en las ortodoxas, y no en la protestante.', hacer: () => repartir(caps(grupo('Solo en la Biblia')), 50)},
-    {id: 'biblia', titulo: 'La Biblia en un año', dias: 365, resumen: 'Los 66 libros: cada día algo del Antiguo Testamento y, casi siempre, un capítulo del Nuevo.', hacer: () => juntar(repartir(caps(grupo('Antiguo')), 365), repartir(caps(grupo('Nuevo')), 365))},
+    {grupo: 'Para empezar', id: 'semana', titulo: 'Primera semana', dias: 7, resumen: 'Un capítulo al día para empezar: la creación, el mar, el pastor, el siervo, el hijo perdido, la resurrección y el amor.',
+      hacer: unoPorDia('genesis 1, exodo 14, salmos 23, isaias 53, lucas 15, juan 20, 1corintios 13')},
+    {grupo: 'Para empezar', id: 'cien', titulo: 'La Biblia en 100 capítulos', dias: 100, resumen: 'La historia entera, de la creación a la ciudad nueva, con un capítulo al día.',
+      hacer: unoPorDia(`genesis 1 3 4 7 9 11 12 15 22 28 32 37 41 45, exodo 1 3 12 14 16 20 32, numeros 14, deuteronomio 6 34, josue 1 6, jueces 4 7 16, rut 1 4, 1samuel 3 8 16 17, 2samuel 7 12, salmos 23 51, 1reyes 3 8,
+        proverbios 3, job 1 38, 1reyes 12 17-19, 2reyes 5, amos 5, jonas 1 3, isaias 6, 2reyes 17 22, jeremias 31, 2reyes 25, ezequiel 37, isaias 40 53, daniel 3 6, esdras 3, ester 4, nehemias 8,
+        lucas 1 2, mateo 3-7, marcos 2 4 5, juan 3 4, lucas 10 15, mateo 16, juan 11, mateo 21, juan 13, mateo 26, juan 19, lucas 24, juan 20, hechos 2 7 9 10 15 28, romanos 8, 1corintios 13 15, filipenses 2, hebreos 11, 1juan 4, apocalipsis 21`)},
+    {grupo: 'Para un momento', id: 'consuelo', titulo: 'Consuelo en días difíciles', dias: 14, resumen: 'Dos semanas con salmos, profetas y palabras de Jesús para cuando cuesta seguir.',
+      hacer: unoPorDia('salmos 23 34 42 46 91 121 130, isaias 40 43, lamentaciones 3, mateo 11, juan 14, romanos 8, apocalipsis 21')},
+    {grupo: 'Para un momento', id: 'oraciones', titulo: 'Oraciones de la Biblia', dias: 14, resumen: 'Cómo rezaron Abraham, Moisés, Ana, Salomón, Daniel, Jonás, Jesús y otros.',
+      hacer: unoPorDia('genesis 18, exodo 33, 1samuel 1, 1reyes 8, 2reyes 19, nehemias 1, salmos 51 139, daniel 9, jonas 2, habacuc 3, mateo 6, juan 17, efesios 3')},
+    {grupo: 'Para un momento', id: 'navidad', titulo: 'Camino a la Navidad', dias: 12, resumen: 'Siete textos del Antiguo Testamento que los cristianos leen en Navidad, y el nacimiento de Jesús en los Evangelios.',
+      hacer: unoPorDia('2samuel 7, isaias 7 9 11 40, miqueas 5, malaquias 3, lucas 1, mateo 1, lucas 2, mateo 2, juan 1')},
+    {grupo: 'Para un momento', id: 'semanasanta', titulo: 'Semana Santa', dias: 8, resumen: 'Del Domingo de Ramos al Domingo de Pascua: la entrada en Jerusalén, la cena, la cruz y la resurrección.',
+      hacer: () => ['mateo 21', 'marcos 11', 'mateo 25', 'marcos 14', 'juan 13', 'juan 18 19', 'mateo 27', 'lucas 24, juan 20'].map(lista)},
+    {grupo: 'Personas e historias', id: 'patriarcas', titulo: 'De Abraham a José', dias: 20, resumen: 'La familia con la que empieza la historia de Israel: Génesis 12 a 50.', hacer: () => repartir(lista('genesis 12-50'), 20)},
+    {grupo: 'Personas e historias', id: 'moises', titulo: 'Moisés y la salida de Egipto', dias: 15, resumen: 'De la cesta en el río a la muerte de Moisés frente a la tierra prometida.', hacer: () => repartir(lista('exodo 1-20 32-34, numeros 11-14 20-21, deuteronomio 34'), 15)},
+    {grupo: 'Personas e historias', id: 'david', titulo: 'La vida de David', dias: 21, resumen: 'El pastor, el fugitivo y el rey, con sus aciertos y sus culpas: de 1 Samuel 16 a 1 Reyes 2.', hacer: () => repartir(lista('1samuel 16-31, 2samuel 1-24, 1reyes 1-2'), 21)},
+    {grupo: 'Personas e historias', id: 'mujeres', titulo: 'Mujeres de la Biblia', dias: 18, resumen: 'Eva, Agar, Sara, Rebeca, Miriam, Débora, Rut, Ana, Abigail, Hulda, Ester, María, Marta, la samaritana, María Magdalena y Lidia.',
+      hacer: unoPorDia('genesis 3 16 21 24, exodo 2 15, jueces 4, rut 1 2, 1samuel 1 25, 2reyes 22, ester 4, lucas 1 10, juan 4 20, hechos 16')},
+    {grupo: 'Personas e historias', id: 'parabolas', titulo: 'Las parábolas de Jesús', dias: 12, resumen: 'El sembrador, el buen samaritano, el hijo perdido, los talentos y las demás.',
+      hacer: unoPorDia('marcos 4, mateo 13 18 20 22 25, lucas 10 12 14 15 16 18')},
+    {grupo: 'Por libros', id: 'evangelios', titulo: 'Los Evangelios en 30 días', dias: 30, resumen: 'Mateo, Marcos, Lucas y Juan, unos tres capítulos al día.', hacer: () => repartir(caps(libros().filter(l => EVANGELIOS.includes(l.id))), 30)},
+    {grupo: 'Por libros', id: 'hechos', titulo: 'Hechos en dos semanas', dias: 14, resumen: 'Los primeros cristianos, de Jerusalén a Roma, dos capítulos al día.', hacer: () => repartir(libro('hechos'), 14)},
+    {grupo: 'Por libros', id: 'pablo', titulo: 'Las cartas de Pablo en 30 días', dias: 30, resumen: 'Las trece cartas que llevan su nombre, de Romanos a Filemón.',
+      hacer: () => repartir(['romanos', '1corintios', '2corintios', 'galatas', 'efesios', 'filipenses', 'colosenses', '1tesalonicenses', '2tesalonicenses', '1timoteo', '2timoteo', 'tito', 'filemon'].flatMap(libro), 30)},
+    {grupo: 'Por libros', id: 'salmos', titulo: 'Los Salmos en 30 días', dias: 30, resumen: 'Los 150 salmos, repartidos por su largo.', hacer: () => repartir(libro('salmos'), 30)},
+    {grupo: 'Por libros', id: 'proverbios', titulo: 'Proverbios en un mes', dias: 31, resumen: 'Un capítulo para cada día del mes.', hacer: () => libro('proverbios').map(x => [x])},
+    {grupo: 'Por libros', id: 'job', titulo: 'Job y Eclesiastés en 21 días', dias: 21, resumen: 'Dos libros que preguntan por el dolor y por el sentido de la vida.', hacer: () => repartir(['job', 'eclesiastes'].flatMap(libro), 21)},
+    {grupo: 'Por libros', id: 'menores', titulo: 'Los doce profetas menores', dias: 24, resumen: 'De Oseas a Malaquías. Se llaman menores porque sus libros son cortos.',
+      hacer: () => repartir(['oseas', 'joel', 'amos', 'abdias', 'jonas', 'miqueas', 'nahum', 'habacuc', 'sofonias', 'hageo', 'zacarias', 'malaquias'].flatMap(libro), 24)},
+    {grupo: 'La Biblia entera', id: 'nuevo', titulo: 'El Nuevo Testamento en 90 días', dias: 90, resumen: 'De Mateo a Apocalipsis, unos tres capítulos al día.', hacer: () => repartir(caps(grupo('Nuevo')), 90)},
+    {grupo: 'La Biblia entera', id: 'biblia', titulo: 'La Biblia en un año', dias: 365, resumen: 'Los 66 libros: cada día algo del Antiguo Testamento y, casi siempre, un capítulo del Nuevo.', hacer: () => juntar(repartir(caps(grupo('Antiguo')), 365), repartir(caps(grupo('Nuevo')), 365))},
+    {grupo: 'Solo en la Biblia católica y en las ortodoxas', id: 'catolicos', titulo: 'Los libros católicos en 50 días', dias: 50, resumen: 'Tobías, Judit, Macabeos, Sabiduría y los demás que están en la Biblia católica y en las ortodoxas, y no en la protestante.', hacer: () => repartir(caps(grupo('Solo en la Biblia')), 50)},
+    {grupo: 'Textos aparte, no son Biblia', id: 'enoc', titulo: '1 Enoc en 30 días', dias: 30, resumen: 'Ángeles caídos, viajes por el cielo y sueños. Solo la Iglesia etíope lo tiene como Biblia.', hacer: () => repartir(libro('1enoc'), 30)},
+    {grupo: 'Textos aparte, no son Biblia', id: 'jubileos', titulo: 'Jubileos en 25 días', dias: 25, resumen: 'Génesis y el comienzo de Éxodo, contados de nuevo por otro autor judío. Solo la Iglesia etíope lo tiene como Biblia.', hacer: () => repartir(libro('jubileos'), 25)},
   ];
   const dias = p => p.hecho ||= p.hacer();
   const clave = ([l, c]) => `${l.id}-${c[0]}`;
@@ -48,13 +80,17 @@ const Planes = (() => {
     document.title = 'Planes de lectura';
     vista.className = 'planes';
     const mios = empezados();
+    const ficha = p => {
+      const a = el('a', {href: '#planes-' + p.id}, el('b', {textContent: p.titulo}), el('span', {textContent: p.resumen}));
+      if (mios[p.id]) { const e = estado(p); a.append(barra(e.ya, e.total), el('small', {textContent: e.hoy < 0 ? 'Terminado' : `Vas por el día ${e.hoy + 1} de ${p.dias}`})); } else a.append(el('small', {textContent: `${p.dias} días`}));
+      return a;
+    };
+    const grupos = new Map();
+    for (const p of PLANES) { const g = mios[p.id] ? 'Tus planes' : p.grupo; grupos.set(g, [...grupos.get(g) || [], p]); }
+    const orden = [...grupos].sort((a, b) => (b[0] === 'Tus planes') - (a[0] === 'Tus planes'));
     vista.replaceChildren(el('div', {className: 'ancho'}, el('h1', {textContent: 'Planes de lectura'}),
       el('p', {className: 'entrada', textContent: 'Elige uno y lee a tu ritmo. Lo que marques se guarda solo en este dispositivo.'}),
-      el('div', {className: 'lista-planes'}, ...[...PLANES].sort((a, b) => !!mios[b.id] - !!mios[a.id]).map(p => {
-        const a = el('a', {href: '#planes-' + p.id}, el('b', {textContent: p.titulo}), el('span', {textContent: p.resumen}));
-        if (mios[p.id]) { const e = estado(p); a.append(barra(e.ya, e.total), el('small', {textContent: e.hoy < 0 ? 'Terminado' : `Vas por el día ${e.hoy + 1} de ${p.dias}`})); }
-        return a;
-      }))));
+      ...orden.flatMap(([g, ps]) => [el('h2', {textContent: g}), el('div', {className: 'lista-planes'}, ...ps.map(ficha))])));
   }
 
   function verPlan(p) {
