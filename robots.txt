@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://the-lebesgue-measure.github.io/estudios_biblicos/sitemap.xml

@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=e4d42e2094#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=e4d42e2094`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=201d4f2803#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=201d4f2803`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -140,7 +140,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=e4d42e2094`, alt: nombre}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=201d4f2803`, alt: nombre}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -148,7 +148,7 @@ function escenario() {
 }
 
 function verInicio() {
-  document.title = 'Estudios bíblicos';
+  document.title = 'Estudios bíblicos: la Biblia, capítulo a capítulo';
   const buscar = el('input', {type: 'search', id: 'buscar', placeholder: 'Rut 1, esperanza, pacto…', autocomplete: 'off'});
   const res = el('div', {className: 'hallado'});
   const total = libros().reduce((s, l) => s + l.caps.length, 0);
@@ -161,7 +161,8 @@ function verInicio() {
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
     traducidos(), saltos, ...indice.map(grupo),
-    el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '.'));
+    el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '. ',
+      el('a', {href: 'leer/', textContent: 'Lista de todos los capítulos'}), '.'));
   buscar.oninput = () => {
     const q = sinTildes(buscar.value).split(/\s+/).filter(Boolean);
     todo.hidden = escena.hidden = pie.hidden = q.length > 0;
@@ -390,8 +391,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=e4d42e2094`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=e4d42e2094`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=201d4f2803`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=201d4f2803`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
