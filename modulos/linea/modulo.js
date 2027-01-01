@@ -457,7 +457,7 @@ export async function montar(raiz, ctx) {
   const credito = (f, p) => { const c = crear('div', 'credito', 'Foto: ' + (f.a || 'autor desconocido') + ' · ', p); const li = (t, u) => { if (/^https:\/\//.test(u || '')) { const a = crear('a', null, t, c); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; } else c.append(t); }; li(f.l, f.lu); c.append(' · '); li('Wikimedia Commons', f.p); c.append(' · reducida'); return c; };
   const etiqueta = (f, p) => crear('span', 'rel r-' + f.r, REL[f.r], p);
   function tira(e, p) {
-    if (!e.fotos) return; crear('div', 'sub2', e.fotos.length > 1 ? `Fotos reales (${e.fotos.length})` : 'Foto real', p);
+    if (!e.fotos) return; crear('div', 'sub2', e.fotos.some(f => f.r === 'i') ? (e.fotos.length > 1 ? `Imágenes (${e.fotos.length})` : 'Imagen') : e.fotos.length > 1 ? `Fotos reales (${e.fotos.length})` : 'Foto real', p);
     const t = crear('div', 'tira', null, p);
     for (const f of e.fotos) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, e.fotos), t); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'pie', f.x, b); }
   }
@@ -486,7 +486,7 @@ export async function montar(raiz, ctx) {
   function pintarGaleria() {
     galeria.replaceChildren(); galeria.scrollTop = 0; const cab = crear('div', 'cabg', null, galeria), h = crear('div', 'titulo', 'Ruinas y hallazgos', cab); h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2');
     boton('×', 'Cerrar las fotos', () => { cerrarGaleria(); lienzo.focus({ preventScroll: true }); }, cab).className = 'x';
-    crear('div', 'nota', 'Fotos reales, por orden de época. La etiqueta de cada una dice si es un hallazgo, un lugar señalado por la tradición o algo que se discute.', galeria);
+    crear('div', 'nota', 'Fotos reales, por orden de época. La etiqueta de cada una dice si es un hallazgo, un lugar señalado por la tradición, algo que se discute o un retrato imaginado siglos después.', galeria);
     const fi = crear('div', 'filtros', null, galeria); FIL.forEach((f, i) => { const n = F.filter(q => f[1].includes(q.r)).length; if (!n) return; const b = boton(`${f[0]} ${n}`, `${f[0]}: ${n} fotos`, () => { filtro = i; pintarGaleria(); const q = galeria.querySelector('.filtros [aria-pressed=true]'); q.scrollIntoView({ block: 'nearest', inline: 'center' }); galeria.scrollTop = 0; q.focus({ preventScroll: true }); }, fi); b.setAttribute('aria-pressed', i === filtro); });
     const l = F.filter(q => FIL[filtro][1].includes(q.r)).sort((a, b) => a.y - b.y);
     for (const e of D.eras) {
