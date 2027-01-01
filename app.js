@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=7f7be7426e#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=7f7be7426e`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=4f647f37e5#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=4f647f37e5`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -247,6 +247,7 @@ function verAcerca() {
 <p>¿Has visto un fallo? <a href="#sugerencias">Escríbelo en Sugerencias</a>.</p>
 <h2>Textos y datos</h2>
 <ul><li>Reina-Valera 1909, de dominio público.</li>
+<li>Libros de la Biblia católica: Biblia Platense, de Juan Straubinger (1883-1956). Es libre donde la protección dura 70 años desde la muerte del autor, como en Argentina; en otros países, como Estados Unidos, puede no serlo.</li>
 <li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
 <li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
 <li>Septuaginta de Swete: First1KGreek, ${a('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.</li>
@@ -358,8 +359,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=7f7be7426e`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=7f7be7426e`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=4f647f37e5`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=4f647f37e5`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
