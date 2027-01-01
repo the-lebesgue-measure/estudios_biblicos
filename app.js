@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=c6331af037#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=c6331af037`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=6cf561c769#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=6cf561c769`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -115,6 +115,19 @@ function grupo(g, i) {
     el('div', {className: 'titular'}, el('h2', {textContent: g.titulo}), el('p', {textContent: `${g.libros.length} libros, ${numerar(g.libros.reduce((s, l) => s + l.caps.length, 0))} capítulos`.replace(/^(\d+) libros/, g.titulo.startsWith('Textos') ? '$1 textos' : '$1 libros')})), ...cuerpo);
 }
 
+// Los PDF de Anthonny con la traducción palabra por palabra. Viven en la rama main del repositorio público: aquí solo se enlazan.
+const TRADUCIDOS = 'https://github.com/the-lebesgue-measure/estudios_biblicos';
+function traducido(l, g) {
+  const t = {'Antiguo Testamento': 'antiguo_testamento', 'Nuevo Testamento': 'nuevo_testamento'}[g.titulo];
+  return t ? el('a', {className: 'boton', href: `${TRADUCIDOS}/raw/main/${t}/${l.nombre.normalize('NFD').replace(/[^a-z0-9]/gi, '')}.pdf`, textContent: 'PDF palabra por palabra'}) : '';
+}
+function traducidos() {
+  const a = (h, t) => el('a', {className: 'boton', href: TRADUCIDOS + h, textContent: t});
+  return el('section', {className: 'traducidos'}, el('h2', {textContent: 'Traducción palabra por palabra'}),
+    el('p', {textContent: 'Los PDF de Anthonny con el texto en español, el texto original y la traducción de cada palabra.'}),
+    el('div', {}, a('/raw/main/antiguo_testamento/AntiguoTestamento.pdf', 'Antiguo Testamento (PDF, 23 MB)'), a('/raw/main/nuevo_testamento/NuevoTestamento.pdf', 'Nuevo Testamento (PDF, 8 MB)'), a('#libros', 'Libro por libro en GitHub')));
+}
+
 function verInicio() {
   document.title = 'Estudios bíblicos';
   const buscar = el('input', {type: 'search', id: 'buscar', placeholder: 'Rut 1, esperanza, pacto…', autocomplete: 'off'});
@@ -128,7 +141,7 @@ function verInicio() {
     el('nav', {className: 'paneles'}, ...[...modulos, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
-    saltos, ...indice.map(grupo),
+    traducidos(), saltos, ...indice.map(grupo),
     el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '.'));
   buscar.oninput = () => {
     const q = sinTildes(buscar.value).split(/\s+/).filter(Boolean);
@@ -157,8 +170,8 @@ function verLibro(l) {
   document.title = l.nombre;
   vista.className = 'libro';
   vista.replaceChildren(
-    el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#', className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre}),
-      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')})), el('div', {className: 'escena'}, fondo(f), p ? figura(p) : '')),
+    el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#', className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre, className: /\p{L}{12}/u.test(l.nombre) ? 'larga' : ''}),
+      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')}), traducido(l, g)), el('div', {className: 'escena'}, fondo(f), p ? figura(p) : '')),
     el('div', {className: 'ancho'}, l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2] + (leidos[`${l.id}-${c[0]}`] ? ' (leído)' : ''), className: leidos[`${l.id}-${c[0]}`] ? 'ya' : '', textContent: c[0]}))) : '',
       listaCaps(l.caps.map(c => [l, c]))));
 }
@@ -357,8 +370,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=c6331af037`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=c6331af037`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=6cf561c769`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=6cf561c769`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);

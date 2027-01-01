@@ -198,3 +198,6 @@ select{min-height:44px;min-width:0;flex:0 1 150px;border:1px solid var(--linea);
 @media(max-width:560px){.barra-voz .util{flex-wrap:wrap}.barra-voz select{order:9;flex:1 1 100%}.con-voz .aviso-breve{bottom:182px}}
 @media(min-width:800px){.chips{flex-wrap:wrap;overflow:visible}}
 .min{font-size:1.14em;line-height:1.5;border-left:2px solid var(--vino);padding-left:20px}
+.cabecera .dice .boton{align-self:flex-start;margin-top:18px;background:var(--fondo);white-space:normal}
+.traducidos{margin:0 0 48px;padding:28px 22px;border:1px solid var(--linea);border-radius:22px}.traducidos h2{margin:0;font-size:clamp(28px,7vw,38px)}.traducidos p{margin:8px 0 20px;color:var(--suave);max-width:36em}.traducidos div{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:699px){.cabecera .dice{z-index:2}.cabecera h1.larga{font-size:min(34px,8.2vw)}}
