@@ -14,3 +14,6 @@
 .calendario{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:210px;padding:26px 24px}.calendario i{display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px;font:500 15px var(--letra);color:var(--suave)}.calendario .ya{background:var(--caja);color:var(--tinta);text-decoration:line-through;text-decoration-color:var(--vino);text-decoration-thickness:2px}.calendario .toca{background:var(--vino);border-color:var(--vino);color:var(--fondo)}
 @media(min-width:700px){.calendario{height:270px;padding:38px 44px}}
 .seguir{flex-wrap:wrap}.seguir+.seguir{margin-top:0}
+/* Tamaño del calendario en la cuadrícula de la portada */
+@media(max-width:699px){.calendario{height:116px;padding:14px 12px;gap:4px}.calendario i{border-radius:5px;font-size:0}}
+@media(min-width:1000px){.calendario{height:200px;padding:22px 24px;gap:6px}}

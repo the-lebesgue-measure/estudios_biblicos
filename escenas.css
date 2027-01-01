@@ -8,3 +8,5 @@
 #vista .caps a:has(.mini){display:grid;grid-template-columns:76px 1fr;column-gap:14px;align-content:center}.caps .mini{grid-row:1/3;display:flex;align-items:center;justify-content:center;margin:0;height:64px}.caps .mini img{max-width:76px;max-height:64px}
 .escena-cap{margin:0 0 34px;text-align:center}.escena-cap img{display:block;width:min(100%,440px);height:auto;max-height:420px;object-fit:contain;margin:0 auto}
 .escena-cap figcaption{max-width:440px;margin:12px auto 0;font-size:16.5px;line-height:1.4}.escena-cap figcaption span{display:block;margin-top:2px;color:var(--suave);font-size:14px}
+/* En el celular, las escenas de la portada van en una fila que se desliza */
+@media(max-width:699px){.escenas{margin-bottom:28px}.tarjetas{display:flex;gap:12px;margin:0 -20px;padding:0 20px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}.tarjetas::-webkit-scrollbar{display:none}.tarjeta{flex:0 0 62%;scroll-snap-align:start}}

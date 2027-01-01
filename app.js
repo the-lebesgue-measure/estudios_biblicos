@@ -27,8 +27,8 @@ const libros = () => indice.flatMap(g => g.libros);
 function botonPdf(c, corto) {
   if (!c[5]) return '';
   const [ruta, archivo, kb] = c[5];
-  const a = el('a', {href: ruta, download: archivo, className: 'boton pdf', textContent: corto ? 'PDF' : `Descargar PDF (${kb} KB)`});
-  if (corto) a.setAttribute('aria-label', 'Descargar PDF de ' + c[2]);
+  const a = el('a', {href: ruta, download: archivo, className: 'boton pdf', textContent: corto ? 'PDF' : `PDF, ${kb} KB`});
+  a.setAttribute('aria-label', `Descargar PDF de ${c[2]}${corto ? '' : `, ${kb} KB`}`);
   return a;
 }
 
@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=8c7121caf1#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=8c7121caf1`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=57650efdc1#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=57650efdc1`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -144,7 +144,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=8c7121caf1`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=57650efdc1`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -157,21 +157,20 @@ function verInicio() {
   const res = el('div', {className: 'hallado'});
   const total = libros().reduce((s, l) => s + l.caps.length, 0);
   const [escena, pie] = escenario();
-  const saltos = el('div', {className: 'saltos', role: 'group'}, ...indice.map((g, i) => el('button', {type: 'button', textContent: CORTOS[g.titulo] || g.titulo,
-    onclick: () => $('grupo' + i).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})})));
+  const saltos = el('div', {className: 'saltos', role: 'group'}, ...indice.map((g, i) => el('button', {type: 'button', textContent: CORTOS[g.titulo] || g.titulo, onclick: () => irALibros(i, true)})));
   saltos.setAttribute('aria-label', 'Ir a un grupo de libros');
   const todo = el('div', {className: 'todo'},
     el('nav', {className: 'paneles'}, ...[...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Veintitrés planes: desde una semana hasta la Biblia en un año, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
-    Escenas.portada(indice), traducidos(), saltos, ...indice.map(grupo),
+    Escenas.portada(indice), el('div', {className: 'biblioteca'}, saltos, ...indice.map(grupo)), traducidos(),
     el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '. ',
       el('a', {href: 'leer/', textContent: 'Lista de todos los capítulos'}), '.'));
   Buscar.montar(buscar, res, hay => { todo.hidden = escena.hidden = pie.hidden = hay; });
   // Con ratón, los personajes se mueven un poco respecto al fondo.
   const portada = el('section', {className: 'hero'}, el('div', {className: 'dice'}, el('h1', {textContent: 'La Biblia, capítulo a capítulo'}),
     el('p', {textContent: `${numerar(total)} estudios para leer aquí o descargar en PDF. Escritos con inteligencia artificial y sin revisión de especialistas.`}),
-    el('label', {htmlFor: 'buscar', textContent: 'Buscar una palabra, un versículo o un personaje'}), buscar, el('div', {}, seguir()), el('div', {}, Planes.seguir()), SinRed.boton()), escena, pie);
+    el('label', {htmlFor: 'buscar', textContent: 'Buscar una palabra, un versículo o un personaje'}), buscar, el('div', {}, seguir()), el('div', {}, Planes.seguir()), el('div', {className: 'util'}, el('a', {className: 'boton fuerte', href: '#libros', textContent: 'Libros', ariaLabel: 'Ver los libros'}), SinRed.boton())), escena, pie);
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
   vista.replaceChildren(portada, res, todo);
@@ -183,7 +182,7 @@ function verLibro(l) {
   document.title = l.nombre;
   vista.className = 'libro';
   vista.replaceChildren(
-    el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#', className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre, className: /\p{L}{12}/u.test(l.nombre) ? 'larga' : ''}),
+    el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#libros-' + indice.indexOf(g), className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre, className: /\p{L}{12}/u.test(l.nombre) ? 'larga' : ''}),
       el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')}), traducido(l, g)), el('div', {className: 'escena'}, fondo(f), Escenas.cabecera(l.id, p ? figura(p) : ''))),
     el('div', {className: 'ancho'}, l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2] + (leidos[`${l.id}-${c[0]}`] ? ' (leído)' : ''), className: leidos[`${l.id}-${c[0]}`] ? 'ya' : '', textContent: c[0]}))) : '',
       listaCaps(l.caps.map(c => [l, c]))));
@@ -332,10 +331,11 @@ async function verCapitulo(l, c) {
   }
   vista.replaceChildren(pasos(l, c), art, pasos(l, c));
   const aqui = `${l.id}-${c[0]}`;
-  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2], aqui), Notas.favorito(aqui), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)));
+  const portada = art.querySelector('.portada');
+  portada?.insertBefore(el('div', {className: 'util acciones-cap'}, Voz.boton(art, c[2], aqui), Notas.favorito(aqui), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)), portada.querySelector(':scope>p[style]'));
   art.after(Leidos.boton(aqui), Planes.pie(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
   Notas.montar(art, aqui, c[2]);
-  art.querySelector('.portada')?.after(Escenas.capitulo(l.id, c[0]));
+  portada?.after(Escenas.capitulo(l.id, c[0]));
   ultimo.poner(`${l.id}-${c[0]}`);
   Buscar.alAbrir(art, aqui);
   avanzar();
@@ -389,8 +389,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=8c7121caf1`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=8c7121caf1`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=57650efdc1`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=57650efdc1`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -402,10 +402,15 @@ async function verModulo(id, sub) {
   }
 }
 
+// #libros baja a la lista de la portada; #libros-1, a su segundo grupo.
+function irALibros(n, suave) {
+  (n && $('grupo' + n) || document.querySelector('.saltos'))?.scrollIntoView({behavior: suave && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'auto'});
+}
+
 function ruta() {
   if (!indice) return;
   turno++;
-  document.querySelectorAll('#menu a,#atajos a').forEach(a => a.toggleAttribute('aria-current', !!a.hash && location.hash.startsWith(a.hash)));
+  document.querySelectorAll('#menu a,#atajos a,#ir-buscar').forEach(a => a.toggleAttribute('aria-current', !!a.hash && location.hash.startsWith(a.hash)));
   const mm = /^#([a-z]+)(?:-([a-z0-9_-]+))?$/.exec(location.hash);
   cerrarModulo();
   Notas.cerrar();
@@ -420,6 +425,7 @@ function ruta() {
   if (mm && mm[1] === 'instalar') return SinRed.ver();
   if (mm && mm[1] === 'sugerencias') return verSugerencias(mm[2] || '');
   if (mm && mm[1] === 'acerca') return verAcerca();
+  if (mm && mm[1] === 'libros') { verInicio(); return irALibros(mm[2]); }
   const m = /^#([a-z0-9_]+)(?:-(\d+))?$/.exec(location.hash);
   const l = m && libros().find(x => x.id === m[1]);
   const c = l && m[2] && l.caps.find(x => x[0] === +m[2]);
@@ -448,16 +454,24 @@ async function empezar() {
     return;
   }
   // En pantallas anchas, las primeras van también a la vista (#atajos); el resto, solo en el menú.
-  const atajos = [['#buscar', 'Buscar'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#planes', 'Planes de lectura'], ['#notas', 'Mis notas']];
-  const entradas = [['#', 'Libros'], ...atajos, ['#curiosidades', 'Curiosidades'], ['#palabra', 'Palabra por palabra'], ['#instalar', 'Instalar y leer sin internet'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
+  const mods = modulos.map(m => ['#' + m.id, m.titulo]), planes = ['#planes', 'Planes de lectura'], notas = ['#notas', 'Mis notas'];
+  const atajos = [['#libros', 'Libros'], ...mods, planes, notas];
+  const partes = [['Leer', [['#libros', 'Libros'], ['#buscar', 'Buscar'], planes, notas]],
+    ['Explorar', [...mods, ['#curiosidades', 'Curiosidades'], ['#palabra', 'Palabra por palabra']]],
+    ['La página', [['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de'], ['#instalar', 'Instalar y leer sin internet']]]];
   const enlaces = x => x.map(([href, textContent]) => el('a', {href, textContent}));
   $('atajos').replaceChildren(...enlaces(atajos));
-  $('menu').replaceChildren(...enlaces(entradas), ...SinRed.enMenu());
+  $('menu').replaceChildren(...partes.map(([t, x]) => el('div', {className: 'parte-menu'}, el('h2', {textContent: t}), ...enlaces(x))), ...SinRed.enMenu());
   ruta();
 }
 const menu = abierto => { document.body.classList.toggle('menu-abierto', abierto); $('abrir-menu').setAttribute('aria-expanded', abierto); };
 $('abrir-menu').onclick = () => menu(!document.body.classList.contains('menu-abierto'));
-addEventListener('click', e => { if (!e.target.closest('header') || e.target.closest('#menu a')) menu(false); });
+addEventListener('click', e => {
+  if (!e.target.closest('header') || e.target.closest('header a')) menu(false);
+  // Si ya se está en #libros, la dirección no cambia: se baja igual.
+  const a = e.target.closest('a[href^="#libros"]');
+  if (a && a.hash === location.hash) { e.preventDefault(); irALibros(a.hash.split('-')[1], true); }
+});
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 addEventListener('hashchange', ruta);
 function rotularTema() {
