@@ -34,7 +34,7 @@ function botonPdf(c, corto) {
 
 function listaCaps(pares) {
   return el('ul', {className: 'caps'}, ...pares.map(([l, c]) =>
-    el('li', {}, el('a', {href: enlaceCap(l, c)}, c[2] + (c[3] && !c[2].includes(c[3]) ? '. ' + c[3] : ''), el('span', {textContent: c[4]})), botonPdf(c, true))));
+    el('li', {}, el('a', {href: enlaceCap(l, c)}, Escenas.mini(l.id, c[0]), c[2] + (c[3] && !c[2].includes(c[3]) ? '. ' + c[3] : ''), el('span', {textContent: c[4]})), botonPdf(c, true))));
 }
 
 // Dibujos de arte/: los personajes y los fondos de línea, que toman el color del modo claro u oscuro.
@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=3610f98a96#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=3610f98a96`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=946572f652#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=946572f652`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -133,14 +133,17 @@ function traducidos() {
 // Jesús en el centro y seis personajes a los lados; en el celular se ven los cuatro más cercanos. Cada uno lleva a su ficha.
 const GRUPOS = [[['abraham', 'Abraham'], ['moises', 'Moisés'], ['maria', 'María'], ['david', 'David'], ['ester', 'Ester'], ['pablo', 'Pablo']],
   [['rut', 'Rut'], ['isaias', 'Isaías'], ['pedro', 'Pedro'], ['maria-magdalena', 'María Magdalena'], ['josue', 'Josué'], ['debora', 'Débora']],
-  [['jose', 'José'], ['daniel', 'Daniel'], ['marta', 'Marta'], ['juan-bautista', 'Juan el Bautista'], ['judit', 'Judit'], ['aaron', 'Aarón']]];
+  [['jose', 'José'], ['daniel', 'Daniel'], ['marta', 'Marta'], ['juan-bautista', 'Juan el Bautista'], ['judit', 'Judit'], ['aaron', 'Aarón']],
+  [['noe', 'Noé'], ['elias', 'Elías'], ['ana', 'Ana'], ['samuel', 'Samuel'], ['lidia', 'Lidia'], ['esteban', 'Esteban']],
+  [['jacob', 'Jacob'], ['gedeon', 'Gedeón'], ['raquel', 'Raquel'], ['juan', 'Juan'], ['noemi', 'Noemí'], ['nehemias', 'Nehemías']],
+  [['miriam', 'Miriam'], ['jeremias', 'Jeremías'], ['sara', 'Sara'], ['timoteo', 'Timoteo'], ['maria-betania', 'María de Betania'], ['josias', 'Josías']]];
 let grupoActual = Math.floor(Math.random() * GRUPOS.length);
 function escenario() {
   const gente = el('div', {className: 'gente'}), escena = el('div', {className: 'escena'}, fondo('ciudad'), gente);
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=3610f98a96`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=946572f652`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -160,7 +163,7 @@ function verInicio() {
     el('nav', {className: 'paneles'}, ...[...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Los Evangelios en 30 días, la Biblia en un año y otros, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
-    traducidos(), saltos, ...indice.map(grupo),
+    Escenas.portada(indice), traducidos(), saltos, ...indice.map(grupo),
     el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '. ',
       el('a', {href: 'leer/', textContent: 'Lista de todos los capítulos'}), '.'));
   Buscar.montar(buscar, res, hay => { todo.hidden = escena.hidden = pie.hidden = hay; });
@@ -180,7 +183,7 @@ function verLibro(l) {
   vista.className = 'libro';
   vista.replaceChildren(
     el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#', className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre, className: /\p{L}{12}/u.test(l.nombre) ? 'larga' : ''}),
-      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')}), traducido(l, g)), el('div', {className: 'escena'}, fondo(f), p ? figura(p) : '')),
+      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')}), traducido(l, g)), el('div', {className: 'escena'}, fondo(f), Escenas.cabecera(l.id, p ? figura(p) : ''))),
     el('div', {className: 'ancho'}, l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2] + (leidos[`${l.id}-${c[0]}`] ? ' (leído)' : ''), className: leidos[`${l.id}-${c[0]}`] ? 'ya' : '', textContent: c[0]}))) : '',
       listaCaps(l.caps.map(c => [l, c]))));
 }
@@ -279,7 +282,7 @@ function verAcerca() {
 <li>1 Enoc y Jubileos en ge'ez: Beta maṣāḥǝft, Universidad de Hamburgo, CC BY-SA 4.0.</li></ul>
 <p>Cada capítulo lleva al final sus fuentes completas.</p>
 <h2>Dibujos, fotos y letra</h2>
-<ul><li>Los personajes están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
+<ul><li>Los personajes y las escenas están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
 <li>Cada foto de la línea del tiempo y de los personajes lleva al pie su autor y su licencia.</li>
 <li>La idea del mapa de arcos viene del de Chris Harrison y Christoph Römhild.</li>
 <li>Letra: Newsreader e Inter, con licencia SIL Open Font License.</li></ul>`}));
@@ -329,6 +332,7 @@ async function verCapitulo(l, c) {
   art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), Notas.favorito(aqui), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)));
   art.after(Leidos.boton(aqui), Planes.pie(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
   Notas.montar(art, aqui, c[2]);
+  art.querySelector('.portada')?.after(Escenas.capitulo(l.id, c[0]));
   ultimo.poner(`${l.id}-${c[0]}`);
   Buscar.alAbrir(art, aqui);
   avanzar();
@@ -382,8 +386,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=3610f98a96`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=3610f98a96`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=946572f652`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=946572f652`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
