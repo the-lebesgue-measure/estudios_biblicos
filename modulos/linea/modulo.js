@@ -17,7 +17,7 @@ const anio = y => { const n = Math.round(Math.abs(y)); return y < 0 ? n + ' a. C
 
 export async function montar(raiz, ctx) {
   const LETRA = getComputedStyle(raiz).fontFamily || 'system-ui,sans-serif';
-  const [D, S, F, I] = await Promise.all([ctx.leerJSON('linea.json'), ctx.leerJSON('dibujos.json'), ctx.leerJSON('fotos.json').catch(() => []), ctx.leerJSON('ilus.json').catch(() => ({}))]);
+  const [D, S, F, I, Q] = await Promise.all([ctx.leerJSON('linea.json'), ctx.leerJSON('dibujos.json'), ctx.leerJSON('fotos.json').catch(() => []), ctx.leerJSON('ilus.json').catch(() => ({})), ctx.leerJSON('seres.json').catch(() => ({ g: {}, l: [] }))]);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nombres = new Map(ctx.libros.map(l => [l.id, l.nombre]));
 
@@ -48,9 +48,10 @@ export async function montar(raiz, ctx) {
   boton('+', 'Acercar', () => zoomBoton(2)); boton('−', 'Alejar', () => zoomBoton(.5));
   const bTodo = boton('Todo', 'Ver toda la línea', () => { cerrar(); volar(U / 2, k0, 0); }); bTodo.className = 'txt';
   boton('?', 'Cómo leer la línea', () => abrirInfo());
-  boton('▶ Recorrido', 'Recorrer la historia de principio a fin', () => iniciarViaje(), ctrl2).className = 'txt';
+  const bViaje = boton('▶', 'Recorrer la historia de principio a fin', () => iniciarViaje(), ctrl2); bViaje.className = 'txt'; crear('span', null, ' Recorrido', bViaje);
   const bEcos = boton('Ecos', 'Mostrar los arcos que unen unos sucesos con otros', () => ponerEcos(!verEcos), ctrl2); bEcos.className = 'txt'; bEcos.setAttribute('aria-pressed', 'false');
   if (F.length) boton('Fotos', 'Ver las fotos reales de ruinas y hallazgos', () => abrirGaleria(), ctrl2).className = 'txt';
+  if (Q.l.length) boton('Seres', 'Ver ángeles, gigantes y bestias como los describe la Biblia', () => abrirSeres(), ctrl2).className = 'txt';
   const ficha = crear('section', 'ficha', null, marco); ficha.hidden = true; ficha.tabIndex = -1;
 
   const chips = D.eras.map(e => {
@@ -73,7 +74,7 @@ export async function montar(raiz, ctx) {
   const ecos = D.ecos.map(([a, b, t]) => ({ a: porId.get(a), b: porId.get(b), t })).filter(q => q.a && q.b);
   D.vidas.forEach((v, i) => { v.vida = true; v.i = i; v.a = ux(v.y0); v.b = ux(v.y1); });
   const uFin0 = E[1][1];
-  F.forEach(f => { f.evs = f.ev.map(i => porId.get(i)).filter(Boolean); f.evs.forEach(e => (e.fotos || (e.fotos = [])).push(f)); });
+  F.forEach(f => { (f.fr || []).forEach(([n, t, y]) => carriles.forEach(c => c.n === n && c.s.forEach(s => { if (s.t === t && (y == null || s.y0 === y)) { (s.fotos || (s.fotos = [])).push(f); (f.seg || (f.seg = [])).push(s); } }))); f.evs = f.ev.map(i => porId.get(i)).filter(Boolean); f.evs.forEach(e => (e.fotos || (e.fotos = [])).push(f)); const e = f.evs[0], q = f.seg && f.seg[0]; f.y = e ? e.y : q ? q.y0 : 0; f.pie = e ? e.t + ' · ' + e.f : q ? q.t + ' · ' + q.c.n : ''; f.era = e ? e.era : (D.eras.find(z => f.y >= z.y0 && f.y < z.y1) || (f.y < 0 ? D.eras[0] : D.eras[D.eras.length - 1])).id; });
   todos.forEach(e => { if (e.fotos) { const m = crear('span', 'cam', null, e.d.parentNode); m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.500-2.500h5L16 7h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="12.800" r="3.600"/></svg>'; e.el.setAttribute('aria-label', e.el.getAttribute('aria-label') + ', con foto'); } });
   // orden de lectura = orden del tiempo
   todos.forEach(e => { e.el.hidden = true; (e.m ? capa2 : capa).append(e.el); });
@@ -433,7 +434,7 @@ export async function montar(raiz, ctx) {
     ev.preventDefault();
   });
   marco.addEventListener('keydown', ev => { if (!visor.hidden) { if (ev.key === 'Escape') cerrarVisor(); else if (ev.key === 'ArrowRight') pasar(1); else if (ev.key === 'ArrowLeft') pasar(-1); else return; ev.preventDefault(); ev.stopPropagation(); return; }
-    if (ev.key === 'Escape') { if (!galeria.hidden) { cerrarGaleria(); lienzo.focus({ preventScroll: true }); } else if (!ficha.hidden) cerrar(); } });
+    if (ev.key === 'Escape') { if (!seres.hidden) { if (seres.querySelector('.atras')) seres.querySelector('.atras').click(); else { cerrarSeres(); lienzo.focus({ preventScroll: true }); } } else if (!galeria.hidden) { cerrarGaleria(); lienzo.focus({ preventScroll: true }); } else if (!ficha.hidden) cerrar(); } });
   lienzo.addEventListener('click', ev => {
     if (movido || ev.target.closest('.ev')) return;
     const r = lienzo.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, base = escena - sy;
@@ -447,7 +448,7 @@ export async function montar(raiz, ctx) {
   const quitarAyuda = () => ayuda.classList.add('fuera'); const tAyuda = setTimeout(quitarAyuda, 6000);
 
   // --- fotos reales: se piden solo cuando se van a ver
-  const REL = { h: 'Hallazgo', l: 'El lugar', t: 'Según la tradición', d: 'Se discute', e: 'De su época', p: 'Es posterior', r: 'Reconstrucción' };
+  const REL = { h: 'Hallazgo', l: 'El lugar', t: 'Según la tradición', d: 'Se discute', e: 'De su época', p: 'Es posterior', r: 'Reconstrucción', i: 'Imaginado después' };
   const pedidas = new Map(); let vivo = true;
   const urlFoto = n => { if (!pedidas.has(n)) { const p = ctx.imagen(n); pedidas.set(n, p); p.catch(() => pedidas.delete(n)); } return pedidas.get(n); };
   const cerca = new IntersectionObserver(l => l.forEach(q => { if (q.isIntersecting) { cerca.unobserve(q.target); cargar(q.target); } }), { rootMargin: '250px' });
@@ -470,6 +471,7 @@ export async function montar(raiz, ctx) {
     const b = crear('div', 'botones', null, p);
     if (lista.length > 1) { boton('‹', 'Foto anterior', () => pasar(-1), b); boton('›', 'Foto siguiente', () => pasar(1), b); }
     if (!galeria.hidden) f.evs.slice(0, 2).forEach(e => { const q = boton('Ver «' + e.t + '»', 'Ir en la línea a ' + e.t, () => { cerrarVisor(); cerrarGaleria(); abrir(e); }, b); q.className = 'ir'; });
+    if (!galeria.hidden && !f.evs.length) (f.seg || []).slice(0, 2).forEach(s => { const q = boton('Ver «' + s.t + '»', 'Ir en la línea a ' + s.t, () => { cerrarVisor(); cerrarGaleria(); abrirFranja(s); }, b); q.className = 'ir'; });
     boton('×', 'Cerrar la foto', cerrarVisor, visor).className = 'x'; visor.scrollTop = 0; visor.focus({ preventScroll: true });
     const s = lista[(cual + 1) % lista.length]; if (s !== f) urlFoto(s.n).catch(() => { });
   }
@@ -478,7 +480,7 @@ export async function montar(raiz, ctx) {
   let x0v = null; visor.addEventListener('pointerdown', ev => { x0v = [ev.clientX, ev.clientY]; }); visor.addEventListener('pointerup', ev => { if (x0v && lista.length > 1 && Math.abs(ev.clientX - x0v[0]) > 60 && Math.abs(ev.clientY - x0v[1]) < 60) pasar(ev.clientX < x0v[0] ? 1 : -1); x0v = null; });
   // galería por épocas
   const galeria = crear('section', 'galeria', null, marco); galeria.hidden = true; galeria.tabIndex = -1; galeria.setAttribute('aria-label', 'Ruinas y hallazgos');
-  const FIL = [['Todas', 'hltdepr'], ['Hallazgos', 'h'], ['Lugares', 'l'], ['Según la tradición', 't'], ['Se discuten', 'd'], ['De su época', 'e'], ['Posteriores y reconstruidas', 'pr']]; let filtro = 0;
+  const FIL = [['Todas', 'hltdepri'], ['Hallazgos', 'h'], ['Lugares', 'l'], ['Según la tradición', 't'], ['Se discuten', 'd'], ['De su época', 'e'], ['Posteriores y reconstruidas', 'pri']]; let filtro = 0;
   function abrirGaleria() { cerrar(); galeria.hidden = false; pintarGaleria(); galeria.focus({ preventScroll: true }); ctx.ponerSub('fotos'); }
   function cerrarGaleria() { if (galeria.hidden) return; galeria.hidden = true; ctx.ponerSub(''); }
   function pintarGaleria() {
@@ -486,14 +488,44 @@ export async function montar(raiz, ctx) {
     boton('×', 'Cerrar las fotos', () => { cerrarGaleria(); lienzo.focus({ preventScroll: true }); }, cab).className = 'x';
     crear('div', 'nota', 'Fotos reales, por orden de época. La etiqueta de cada una dice si es un hallazgo, un lugar señalado por la tradición o algo que se discute.', galeria);
     const fi = crear('div', 'filtros', null, galeria); FIL.forEach((f, i) => { const n = F.filter(q => f[1].includes(q.r)).length; if (!n) return; const b = boton(`${f[0]} ${n}`, `${f[0]}: ${n} fotos`, () => { filtro = i; pintarGaleria(); const q = galeria.querySelector('.filtros [aria-pressed=true]'); q.scrollIntoView({ block: 'nearest', inline: 'center' }); galeria.scrollTop = 0; q.focus({ preventScroll: true }); }, fi); b.setAttribute('aria-pressed', i === filtro); });
-    const l = F.filter(q => FIL[filtro][1].includes(q.r)).sort((a, b) => a.evs[0].y - b.evs[0].y);
+    const l = F.filter(q => FIL[filtro][1].includes(q.r)).sort((a, b) => a.y - b.y);
     for (const e of D.eras) {
-      const s = l.filter(q => q.evs[0].era === e.id); if (!s.length) continue;
+      const s = l.filter(q => q.era === e.id); if (!s.length) continue;
       const t = crear('div', 'eraf', null, galeria); crear('i', null, null, t).style.background = e.col[2]; t.append(e.n);
       const r = crear('div', 'reja', null, galeria);
-      for (const f of s) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, l), r); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'pie', f.evs[0].t + ' · ' + f.evs[0].f, b); }
+      for (const f of s) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, l), r); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'pie', f.pie, b); }
     }
   }
+
+  // --- seres: lo que dice el texto y lo que pone el dibujo
+  const seres = crear('section', 'galeria seres', null, marco); seres.hidden = true; seres.tabIndex = -1; seres.setAttribute('aria-label', 'Ángeles, gigantes y bestias');
+  const dibSer = (q, p) => { const i = crear('img', null, null, p); i.alt = ''; i.width = q.w; i.height = q.h; i.dataset.n = 's-' + q.id + '.webp'; cerca.observe(i); return i; };
+  function cerrarSeres() { if (seres.hidden) return; seres.hidden = true; ctx.ponerSub(''); }
+  function cabSeres(t, volver) {
+    seres.replaceChildren(); seres.scrollTop = 0; const cab = crear('div', 'cabg', null, seres);
+    if (volver) boton('‹', 'Volver a todos los seres', volver, cab).className = 'x atras';
+    const h = crear('div', 'titulo', t, cab); h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2');
+    boton('×', 'Cerrar', () => { cerrarSeres(); lienzo.focus({ preventScroll: true }); }, cab).className = 'x';
+  }
+  function abrirSeres(vuelta) {
+    cerrar(); seres.hidden = false; cabSeres('Ángeles, gigantes y bestias'); ctx.ponerSub('seres');
+    crear('div', 'nota', 'Dibujados a partir de los versículos, no de la imagen más conocida. Toca uno para ver qué sale del texto y qué es imaginado.', seres);
+    for (const g in Q.g) {
+      const l = Q.l.filter(q => q.g === g); if (!l.length) continue; crear('div', 'eraf', Q.g[g], seres); const r = crear('div', 'reja', null, seres);
+      for (const q of l) { const b = boton('', q.t, () => abrirSer(q), r); b.className = 'foto ser'; b.dataset.s = q.id; dibSer(q, crear('span', 'marcos', null, b)); crear('b', null, q.t, b); crear('span', 'pie', D.nom[q.pas[0][0]] + ' ' + q.pas[0][1].replace(/-/g, '–'), b); }
+    }
+    const b = vuelta && seres.querySelector(`[data-s="${vuelta}"]`); if (b) { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } else seres.focus({ preventScroll: true });
+  }
+  function abrirSer(q) {
+    cerrar(); seres.hidden = false; cabSeres(q.t, () => abrirSeres(q.id)); ctx.ponerSub('ser-' + q.id);
+    const c = crear('div', 'unser', null, seres); dibSer(q, crear('div', 'marcos', null, c)); const p = crear('div', null, null, c);
+    crear('div', 'cita', q.q, p);
+    const li = (t, l) => { crear('div', 'sub2', t, p); const u = crear('ul', 'rasgos', null, p); l.forEach(x => crear('li', null, x, u)); };
+    li('Lo que dice el texto', q.si); li('Lo que no dice, o se discute', q.no); enlaces([], p, q.pas);
+    const ev = q.ev.map(i => porId.get(i)).filter(Boolean); if (ev.length) { crear('div', 'sub2', 'En la línea del tiempo', p); const s = crear('div', 'saltos', null, p); ev.forEach(e => { const b = boton('', 'Ver en la línea: ' + e.t, () => { cerrarSeres(); abrir(e); }, s); const d = crear('span', 'mini', null, b); d.style.background = eraPor.get(e.era).col[1]; pintarDib(d, e.id); const x = crear('span', null, null, b); crear('b', null, e.t, x); crear('span', 'mot', e.f, x); }); }
+    crear('div', 'nota', 'Dibujo generado con inteligencia artificial (Gemini). Es una recreación. Cita: Reina-Valera 1909 con ortografía actualizada.', p); seres.focus({ preventScroll: true });
+  }
+  const tiraSeres = (e, p) => { const l = Q.l.filter(q => q.ev.includes(e.id)); if (!l.length) return; crear('div', 'sub2', 'Cómo lo describe el texto', p); const t = crear('div', 'tseres', null, p); for (const q of l) { const b = boton('', q.t, () => abrirSer(q), t); dibSer(q, b); crear('span', null, q.t, b); } };
 
   // --- ficha
   // «En la Biblia»: cada pasaje, con enlace al capítulo si ese libro tiene estudio
@@ -504,6 +536,13 @@ export async function montar(raiz, ctx) {
     lista('En la Biblia', pas);
     if (pas.some(x => x[1])) crear('div', 'pie2', 'Toca un pasaje para leer el estudio de ese capítulo.', p);
     lista(pas.length ? 'Otros estudios relacionados' : 'Leer el estudio', r.filter(([l, c]) => !vistos.has(l + c) && nombres.get(l) && ctx.enlace(l, c)).map(([l, c]) => [nombres.get(l) + ' ' + c, ctx.enlace(l, c)]));
+  }
+  // «Más detalles» y los versículos citados tal cual
+  function detalle(e) {
+    if (e.de) { crear('div', 'sub2', 'Más detalles', ficha); const u = crear('ul', 'rasgos', null, ficha); e.de.forEach(x => { if (!Array.isArray(x)) return crear('li', null, x, u); const i = crear('li', null, x[0] + ' ', u), a = crear('a', 'fdet', x[1], i); a.href = x[2]; a.target = '_blank'; a.rel = 'noopener'; }); }
+    if (!e.ci) return; crear('div', 'sub2', 'Lo que dice la Biblia', ficha);
+    for (const [l, v, t] of e.ci) { const q = crear('blockquote', 'verso', null, ficha), h = ctx.enlace(l, parseInt(v)); crear('p', null, '«' + t.replace(/[:;,]$/, '') + '»', q); const c = crear(h ? 'a' : 'cite', 'ref', ((D.nom && D.nom[l]) || nombres.get(l) || l) + ' ' + v.replace(/-/g, '–'), q); if (h) c.href = h; }
+    crear('div', 'pie2', 'Reina-Valera 1909 con ortografía actualizada.', ficha);
   }
   // «De dónde sale la fecha»: artículo, qué dice, y lo que no se pudo comprobar
   function fuentes(o, p) {
@@ -554,7 +593,7 @@ export async function montar(raiz, ctx) {
   function abrir(e, ms) {
     sel = e; const era = eraPor.get(e.era);
     const t = cabecera(e.id, era.col[1], e.t, e.f); if (CERT[e.c][0] !== e.f) crear('div', 'cert c-' + e.c, CERT[e.c][0], t);
-    crear('div', 'cuerpo', e.txt, ficha); if (viaje) return cierre(e, ms); if (e.donde) crear('div', 'nota', 'Dónde: ' + e.donde, ficha); if (e.nota) crear('div', 'nota', e.nota, ficha); enlaces(e.r, ficha, e.pas); tira(e, ficha);
+    crear('div', 'cuerpo', e.txt, ficha); if (viaje) return cierre(e, ms); if (e.donde) crear('div', 'nota', 'Dónde: ' + e.donde, ficha); if (e.nota) crear('div', 'nota', e.nota, ficha); detalle(e); enlaces(e.r, ficha, e.pas); tiraSeres(e, ficha); tira(e, ficha);
     if (e.c === 'f' || e.c === 'p') {
       const v = carriles.filter(c => c.n && c.n !== 'Quién domina la región').map(c => [c, c.s.find(s => e.y >= s.y0 && e.y < s.y1)]).filter(q => q[1]);
       const vecinos = (e.m ? evs : mun).filter(q => q.c !== 's' && Math.abs(q.y - e.y) <= (e.y > -10 ? 12 : 45)).sort((a, b) => Math.abs(a.y - e.y) - Math.abs(b.y - e.y)).slice(0, e.m ? 3 : 2);
@@ -579,7 +618,7 @@ export async function montar(raiz, ctx) {
     todos.forEach(q => q.el.classList.remove('sel')); sel = s; const n = s.c.n;
     const id = n === 'Israel y Judá' ? (s.y0 >= -1050 && s.y1 <= -580 ? 'g-juda' : null) : n === 'Reino del norte' ? 'g-israel' : n ? 'g-imperio' : D.grupos.find(g => g.n === 'Escritos').c.includes(s.c) ? 'g-escrito' : 'g-profeta';
     const t = cabecera(id, s.c.col, s.t, s.f || (s.y0 < 0 && s.y1 < 0 ? `${Math.round(-s.y0)}-${anio(s.y1)}` : `${s.y0 < 0 ? anio(s.y0) + ' ' : Math.round(s.y0)}-${s.y0 < 0 ? ' ' : ''}${anio(s.y1)}`));
-    if (n) crear('div', 'cert', n, t); if (s.txt) crear('div', 'cuerpo', s.txt, ficha); enlaces(s.r, ficha, s.pas); fuentes(s, ficha); mostrar();
+    if (n) crear('div', 'cert', n, t); if (s.txt) crear('div', 'cuerpo', s.txt, ficha); tira(s, ficha); enlaces(s.r, ficha, s.pas); fuentes(s, ficha); mostrar();
     const kk = Math.max(k, Math.min((W * .5) / Math.max(s.b - s.a, .5), k0 * 9)), m = (s.a + s.b) / 2;
     volar(m + desvio(kk), kk, W < 900 ? lim(escena + ejeH + s.c.y - H * .22, 0, syMax()) : sy);
   }
@@ -591,6 +630,7 @@ export async function montar(raiz, ctx) {
     crear('div', 'cuerpo', 'La escala cambia de una época a otra: la vida de Jesús ocupa más sitio que siglos enteros. Mira los años del eje. Los reyes siguen la cronología de Edwin Thiele, y otras propuestas varían unos diez años.', ficha);
     crear('div', 'cuerpo', 'Cada ficha trae sus referencias. «En la Biblia» da los pasajes, y si tocas uno abre su estudio. «De dónde sale la fecha» enlaza cada fuente consultada y resume lo que dice: museos, textos antiguos traducidos y enciclopedias, con Wikipedia aparte. Si dos fuentes dan años distintos, verás los dos. Lo que no pude confirmar en ninguna fuente lleva la marca «Sin comprobar».', ficha);
     if (F.length) crear('div', 'cuerpo', '«Fotos» reúne imágenes reales de ruinas, lugares y objetos. Los sucesos que tienen foto llevan una cámara pequeña.', ficha);
+    if (Q.l.length) crear('div', 'cuerpo', '«Seres» enseña los ángeles, gigantes y bestias tal como los describe cada pasaje, y separa lo que dice el texto de lo que pone el dibujo.', ficha);
     crear('div', 'nota', D.creditos || '', ficha); mostrar(); pedir();
   }
   function cerrar() { finViaje(); if (ficha.hidden && !sel) return; sel = null; ficha.hidden = true; marco.classList.remove('con'); todos.forEach(q => q.el.classList.remove('sel')); ctx.ponerSub(''); pedir(); }
@@ -599,6 +639,7 @@ export async function montar(raiz, ctx) {
   const quitarTema = ctx.alCambiarTema ? ctx.alCambiarTema(t => { if (t === 'claro' || t === 'oscuro') ctx.tema = t; leerTema(); pedir(); }) : null;
   medir(); pintar();
   const ini0 = porId.get(ctx.sub), ini1 = eraPor.get(ctx.sub);
-  if (ctx.sub === 'fotos' && F.length) abrirGaleria(); else if (ini0) abrir(ini0, 1); else if (ini1) irEra(ini1);
+  const serIni = Q.l.find(q => 'ser-' + q.id === ctx.sub);
+  if (ctx.sub === 'fotos' && F.length) abrirGaleria(); else if (ctx.sub === 'seres' && Q.l.length) abrirSeres(); else if (serIni) abrirSer(serIni); else if (ini0) abrir(ini0, 1); else if (ini1) irEra(ini1);
   return () => { vivo = false; cerca.disconnect(); ro.disconnect(); if (typeof quitarTema === 'function') quitarTema(); clearTimeout(tAyuda); clearTimeout(tAviso); if (viaje) clearTimeout(viaje.t); parar(); cancelAnimationFrame(pend); };
 }

@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=48e9987b4e#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=48e9987b4e`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=72b17c7a2b#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=72b17c7a2b`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -141,7 +141,7 @@ function escenario() {
     const [t, cap, f, d] = ESCENAS[escenaActual];
     escena.replaceChildren(fondo(f), figura(d));
     rotulo.href = '#' + cap; rotulo.textContent = t;
-    new Image().src = `arte/${ESCENAS[(escenaActual + 1) % ESCENAS.length][3]}.webp?v=48e9987b4e`;
+    new Image().src = `arte/${ESCENAS[(escenaActual + 1) % ESCENAS.length][3]}.webp?v=72b17c7a2b`;
   };
   const pasar = () => { escenaActual = (escenaActual + 1) % ESCENAS.length; poner(); };
   // Cambia sola hasta que alguien toca el botón o pone el ratón o el foco en el rótulo.
@@ -398,8 +398,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=48e9987b4e`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=48e9987b4e`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=72b17c7a2b`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=72b17c7a2b`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
