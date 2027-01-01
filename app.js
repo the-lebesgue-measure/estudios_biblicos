@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=844204551a#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=844204551a`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=189a3cbd60#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=189a3cbd60`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -152,7 +152,7 @@ function verInicio() {
 }
 
 function verLibro(l) {
-  const {leidos} = Notas.leer(), g = indice.find(x => x.libros.includes(l)), [f, p] = ARTE[l.id] || ARTE[g.titulo] || ['rollo'];
+  const leidos = Leidos.leer(), g = indice.find(x => x.libros.includes(l)), [f, p] = ARTE[l.id] || ARTE[g.titulo] || ['rollo'];
   const ya = l.caps.filter(c => leidos[`${l.id}-${c[0]}`]).length;
   document.title = l.nombre;
   vista.className = 'libro';
@@ -230,7 +230,7 @@ function verSugerencias(sub) {
     el('p', {className: 'entrada', textContent: 'Errores, dudas o ideas para mejorar los estudios y la página. Escribe a este correo:'}),
     el('a', {className: 'correo', href: `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}`, textContent: CORREO}),
     el('div', {className: 'util'}, el('a', {className: 'boton fuerte', href: `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}`, textContent: 'Escribir un correo'}),
-      el('button', {type: 'button', textContent: 'Copiar el correo', onclick: async () => { try { await navigator.clipboard.writeText(CORREO); Notas.avisar('Correo copiado.'); } catch { Notas.avisar('No se pudo copiar.'); } }})),
+      el('button', {type: 'button', textContent: 'Copiar el correo', onclick: async () => { try { await navigator.clipboard.writeText(CORREO); avisar('Correo copiado.'); } catch { avisar('No se pudo copiar.'); } }})),
     el('p', {className: 'menor', textContent: 'Si es un error, di en qué capítulo y versículo está.'})));
 }
 
@@ -246,7 +246,7 @@ function verAcerca() {
 <p>Las etiquetas dicen cuánto se sostiene cada dato: <span class="k f">Firme</span> <span class="k p">Probable</span> <span class="k d">Discutida</span>. Los datos con <span class="k v">Por comprobar</span> todavía no se han contrastado con una fuente.</p>
 <p>¿Has visto un fallo? <a href="#sugerencias">Escríbelo en Sugerencias</a>.</p>
 <h2>Textos y datos</h2>
-<ul><li>Reina-Valera 1909, de dominio público.</li>
+<ul><li>Reina-Valera 1909, de dominio público. Se está pasando a la ortografía actual, libro por libro.</li>
 <li>Libros de la Biblia católica: Biblia Platense, de Juan Straubinger (1883-1956). Es libre donde la protección dura 70 años desde la muerte del autor, como en Argentina; en otros países, como Estados Unidos, puede no serlo.</li>
 <li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
 <li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
@@ -258,9 +258,7 @@ function verAcerca() {
 <ul><li>Los personajes están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
 <li>Cada foto de la línea del tiempo lleva al pie su autor y su licencia.</li>
 <li>La idea del mapa de arcos viene del de Chris Harrison y Christoph Römhild.</li>
-<li>Letra: Newsreader e Inter, con licencia SIL Open Font License.</li></ul>
-<h2>Tus datos</h2>
-<p>Tus notas, favoritos y capítulos leídos se quedan en tu dispositivo. La página no usa cookies ni cuenta las visitas. La aloja GitHub, que ve las conexiones como cualquier servidor.</p>`}));
+<li>Letra: Newsreader e Inter, con licencia SIL Open Font License.</li></ul>`}));
 }
 
 function pasos(l, c) {
@@ -304,9 +302,8 @@ async function verCapitulo(l, c) {
   }
   vista.replaceChildren(pasos(l, c), art, pasos(l, c));
   const aqui = `${l.id}-${c[0]}`;
-  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), Notas.favorito(aqui), botonPdf(c)));
-  art.after(Notas.leido(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
-  Notas.montar(art, aqui, c[2]);
+  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), botonPdf(c)));
+  art.after(Leidos.boton(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
   ultimo.poner(`${l.id}-${c[0]}`);
   avanzar();
 }
@@ -354,13 +351,13 @@ async function verModulo(id, sub) {
       return c ? enlaceCap(l, c) : null;
     },
     hay: m => m === 'curiosidades' || modulos.some(x => x.id === m),
-    leidos: () => new Set(Object.keys(Notas.leer().leidos)),
+    leidos: () => new Set(Object.keys(Leidos.leer())),
     ponerSub: s => { if (!cerrado) { ctx.sub = s; history.replaceState(null, '', '#' + id + (s ? '-' + s : '')); } },
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=844204551a`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=844204551a`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=189a3cbd60`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=189a3cbd60`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -378,12 +375,10 @@ function ruta() {
   document.querySelectorAll('#menu a').forEach(a => a.toggleAttribute('aria-current', !!a.hash && location.hash.startsWith(a.hash)));
   const mm = /^#([a-z]+)(?:-([a-z0-9_-]+))?$/.exec(location.hash);
   cerrarModulo();
-  if (mm && modulos.some(m => m.id === mm[1])) { Voz.parar(); Notas.cerrar(); scrollTo(0, 0); return verModulo(mm[1], mm[2] || ''); }
+  if (mm && modulos.some(m => m.id === mm[1])) { Voz.parar(); scrollTo(0, 0); return verModulo(mm[1], mm[2] || ''); }
   Voz.parar();
-  Notas.cerrar();
   scrollTo(0, 0);
   if (mm && mm[1] === 'curiosidades') return verCuriosidades();
-  if (mm && mm[1] === 'notas') return Notas.ver();
   if (mm && mm[1] === 'sugerencias') return verSugerencias(mm[2] || '');
   if (mm && mm[1] === 'acerca') return verAcerca();
   const m = /^#([a-z0-9_]+)(?:-(\d+))?$/.exec(location.hash);
@@ -413,7 +408,7 @@ async function empezar() {
       el('button', {type: 'button', textContent: 'Reintentar', onclick: empezar})));
     return;
   }
-  const entradas = [['#', 'Libros', 'solo-menu'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#curiosidades', 'Curiosidades'], ['#notas', 'Mis notas'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
+  const entradas = [['#', 'Libros', 'solo-menu'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#curiosidades', 'Curiosidades'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
   $('menu').replaceChildren(...entradas.map(([h, t, c = '']) => el('a', {href: h, textContent: t, className: c})));
   ruta();
 }

@@ -67,7 +67,7 @@ const Voz = (() => {
       if (mio !== turno || e.error === 'canceled' || e.error === 'interrupted') return;
       console.error(e.error);
       pausar();
-      Notas.avisar('La voz se ha detenido. Toca el botón para seguir.');
+      avisar('La voz se ha detenido. Toca el botón para seguir.');
     };
     s.speak(u);
   }
@@ -121,7 +121,7 @@ const Voz = (() => {
     return el('button', {type: 'button', className: 'escuchar', textContent: 'Escuchar', onclick: async () => {
       // Las voces pueden tardar un momento en aparecer la primera vez.
       for (let n = 0; n < 15 && !s.getVoices().length; n++) await new Promise(ok => setTimeout(ok, 100));
-      if (s.getVoices().length && !voces().length) return Notas.avisar('Este dispositivo no tiene voz en español. Instálala en los ajustes, en «Texto a voz».');
+      if (s.getVoices().length && !voces().length) return avisar('Este dispositivo no tiene voz en español. Instálala en los ajustes, en «Texto a voz».');
       abrir(art, titulo);
     }});
   }

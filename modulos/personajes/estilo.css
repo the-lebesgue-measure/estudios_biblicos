@@ -1,0 +1,125 @@
+.mod-personajes{background:var(--fondo);color:var(--tinta);font-family:var(--letra);font-size:17px;line-height:1.55;overflow-wrap:break-word}
+.mod-personajes *{box-sizing:border-box}
+.mod-personajes [hidden]{display:none!important}
+.mod-personajes .todo{max-width:1120px;margin:0 auto;padding:28px 18px 72px}
+.mod-personajes h1,.mod-personajes h2,.mod-personajes h3{font-family:var(--titulo);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+.mod-personajes p,.mod-personajes ul,.mod-personajes ol,.mod-personajes figure{margin:0;padding:0}
+.mod-personajes ul,.mod-personajes ol{list-style:none}
+.mod-personajes a{color:inherit;text-decoration:none}
+.mod-personajes :focus-visible{outline:2px solid var(--vino);outline-offset:3px;border-radius:8px}
+.mod-personajes small{font-size:13px}
+/* lista */
+.mod-personajes .cab h1{font-size:clamp(44px,11vw,76px);letter-spacing:-.02em}
+.mod-personajes .guia{color:var(--suave);max-width:34em;margin-top:10px}
+.mod-personajes .busca{width:100%;max-width:420px;height:50px;margin:22px 0 14px;padding:0 20px;border:1px solid var(--linea);border-radius:25px;background:var(--fondo);color:var(--tinta);font:inherit;display:block}
+.mod-personajes .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 10px;scrollbar-width:none}
+.mod-personajes .chips::-webkit-scrollbar{display:none}
+.mod-personajes .chips button,.mod-personajes .boton{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--linea);border-radius:22px;background:var(--fondo);color:var(--tinta);font:500 15px var(--letra);cursor:pointer}
+.mod-personajes .chips button[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.mod-personajes .grupo{margin-top:34px}
+.mod-personajes .grupo h2{font-size:30px;padding-bottom:12px;border-bottom:1px solid var(--linea)}
+.mod-personajes .reja{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 14px;margin-top:20px}
+.mod-personajes .carta{display:flex;flex-direction:column;min-width:0}
+.mod-personajes .carta .dib{height:150px;margin-bottom:12px}
+.mod-personajes .carta strong{font:400 21px/1.15 var(--titulo)}
+.mod-personajes .carta span{color:var(--suave);font-size:14px;line-height:1.4;margin-top:5px}
+.mod-personajes .dib{display:flex;align-items:flex-end;justify-content:center}
+.mod-personajes .dib img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .3s,transform .3s}
+.mod-personajes img.lista{opacity:1!important}
+.mod-personajes .dib.letra{align-items:center;font:400 84px/1 var(--titulo);color:var(--suave);border:1px solid var(--linea);border-radius:18px}
+.mod-personajes .nada{margin-top:40px;color:var(--suave)}
+/* ficha */
+.mod-personajes .ficha{max-width:760px;margin:0 auto}
+.mod-personajes .volver{display:inline-flex;align-items:center;min-height:44px;color:var(--suave);font-size:15px}
+.mod-personajes .heroe{display:grid;gap:22px;margin-top:8px}
+.mod-personajes .heroe .dib{height:280px}
+.mod-personajes .heroe .dib.letra{height:150px;font-size:110px}
+.mod-personajes .heroe h1{font-size:clamp(42px,11vw,68px);letter-spacing:-.02em}
+.mod-personajes .epi{font:400 22px/1.3 var(--titulo);color:var(--suave);margin-top:8px!important}
+.mod-personajes .fecha{margin-top:16px!important;font-size:15px}
+.mod-personajes .nombre{margin-top:10px!important;font-size:15px}
+.mod-personajes .nombre b{font-weight:600}
+.mod-personajes .aviso{margin-top:10px!important;font-size:15px;color:var(--vino)}
+.mod-personajes .sello{display:inline-block;font:600 13px/1 var(--letra);padding:5px 9px;border:1px solid currentColor;border-radius:12px;margin-left:8px;vertical-align:1px;white-space:nowrap}
+.mod-personajes .s-f{color:light-dark(#1d5c3a,#8fd3ac)}
+.mod-personajes .s-p{color:light-dark(#7a5200,#e8bf6a)}
+.mod-personajes .s-d{color:light-dark(#8a2b2b,#f0a0a0)}
+.mod-personajes .sec{margin-top:44px;padding-top:26px;border-top:1px solid var(--linea)}
+.mod-personajes .sec>h2{font-size:32px;margin-bottom:18px}
+.mod-personajes .minuto p{font:400 21px/1.55 var(--titulo)}
+.mod-personajes .citas,.mod-personajes .fuentes{display:flex;flex-wrap:wrap;gap:0 16px}
+.mod-personajes .cita{display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.35;color:var(--suave)}
+.mod-personajes a.cita{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--linea)}
+.mod-personajes .nombre .citas{display:inline-flex;margin-left:8px}
+.mod-personajes .vida{border-left:1px solid var(--linea);margin-left:5px;padding-left:22px}
+.mod-personajes .vida li{position:relative;padding-bottom:14px}
+.mod-personajes .vida li::before{content:"";position:absolute;left:-27px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--vino)}
+.mod-personajes .vida h3{font-size:22px;margin-bottom:4px}
+/* familia */
+.mod-personajes .piso{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.mod-personajes .arbol .piso+.piso{margin-top:34px;position:relative}
+.mod-personajes .arbol .piso+.piso::before{content:"";position:absolute;left:28px;top:-34px;height:34px;border-left:1px solid var(--suave)}
+.mod-personajes .piso li{border:1px solid var(--linea);border-radius:18px;padding:10px 14px 4px;background:var(--fondo);min-width:0}
+.mod-personajes .piso .yo{background:var(--tinta);color:var(--fondo);display:flex;align-items:center;padding:14px;min-height:64px}
+.mod-personajes .piso .yo strong{font-size:22px}
+.mod-personajes .piso li:not(.yo){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding-bottom:10px}
+.mod-personajes .piso .citas{gap:0 12px}
+.mod-personajes .quien{display:flex;align-items:center;gap:12px;min-height:48px}
+.mod-personajes .quien>span:last-child{min-width:0}
+.mod-personajes .quien small{display:block;color:var(--suave);line-height:1.3}
+.mod-personajes .piso strong{display:block;font:400 19px/1.2 var(--titulo)}
+.mod-personajes a.quien strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--vino)}
+.mod-personajes .cara{flex:none;width:44px;height:52px;display:flex;align-items:flex-end;justify-content:center}
+.mod-personajes .cara img{max-width:100%;max-height:100%;opacity:0;transition:opacity .3s}
+.mod-personajes .cara.letra{align-items:center;border:1px solid var(--linea);border-radius:12px;height:44px;font:400 24px/1 var(--titulo);color:var(--suave)}
+.mod-personajes .cerca{font-size:20px;margin:26px 0 12px}
+/* capítulos */
+.mod-personajes .leer li{border-bottom:1px solid var(--linea)}
+.mod-personajes .leer li>*{display:block;padding:13px 0}
+.mod-personajes .leer strong{display:block;font:400 20px/1.25 var(--titulo)}
+.mod-personajes .leer span{display:block;color:var(--suave);font-size:15px;line-height:1.45;margin-top:2px}
+.mod-personajes .leer.corta li:nth-child(n+7){display:none}
+.mod-personajes .leer+.boton{margin-top:16px}
+.mod-personajes .mas{margin-top:16px}
+.mod-personajes summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:500;font-size:16px;list-style:none}
+.mod-personajes summary::-webkit-details-marker{display:none}
+.mod-personajes summary::after{content:"+";margin-left:auto;font:400 28px/1 var(--titulo);padding-left:14px}
+.mod-personajes details[open] summary::after{content:"–"}
+.mod-personajes .libros h3{font-size:19px;margin:14px 0 6px}
+.mod-personajes .caps{display:flex;flex-wrap:wrap;gap:6px}
+.mod-personajes .num{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;border:1px solid var(--linea);border-radius:12px;font-size:15px}
+.mod-personajes span.num{color:var(--suave)}
+/* datos */
+.mod-personajes .dato{padding:14px 0 6px;border-bottom:1px solid var(--linea)}
+.mod-personajes .dato:first-of-type{padding-top:0}
+.mod-personajes .dato:last-child{border-bottom:0}
+.mod-personajes .dato>p:last-child{padding-bottom:10px}
+.mod-personajes .pie{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding-top:6px}
+.mod-personajes .pie .sello{margin:8px 0}
+.mod-personajes .mito{font:400 21px/1.3 var(--titulo);text-decoration:line-through;text-decoration-color:var(--vino);text-decoration-thickness:1px;margin-bottom:4px!important}
+.mod-personajes .foto{margin-top:22px!important}
+.mod-personajes .foto img{display:block;width:100%;height:auto;border-radius:18px;background:var(--caja);opacity:0;transition:opacity .3s}
+.mod-personajes .foto figcaption{display:grid;gap:4px;margin-top:12px;font-size:15px;color:var(--suave)}
+.mod-personajes .foto strong{font:400 20px/1.25 var(--titulo);color:var(--tinta)}
+.mod-personajes .foto a{text-decoration:underline;text-underline-offset:3px}
+.mod-personajes .saltos{display:flex;flex-wrap:wrap;gap:8px}
+.mod-personajes .saltos .boton{padding-block:9px}
+.mod-personajes .vecinos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px;border-top:1px solid var(--linea);padding-top:22px}
+.mod-personajes .vecinos a{font:400 21px/1.2 var(--titulo);min-height:48px}
+.mod-personajes .vecinos small{display:block;font:400 14px var(--letra);color:var(--suave);margin-bottom:4px}
+.mod-personajes .vecinos .sig{text-align:right;grid-column:2}
+.mod-personajes .nota{margin-top:34px!important;color:var(--suave);font-size:14px}
+@media (min-width:720px){
+.mod-personajes .todo{padding:48px 32px 96px}
+.mod-personajes .reja{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:36px 22px}
+.mod-personajes .carta .dib{height:190px}
+.mod-personajes .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 10px}
+.mod-personajes .heroe{grid-template-columns:270px 1fr;align-items:center;gap:36px}
+.mod-personajes .heroe .dib{height:340px}
+.mod-personajes .heroe .dib.letra{height:240px}
+}
+@media (hover:hover){
+.mod-personajes .carta:hover img{transform:translateY(-4px)}
+.mod-personajes .carta:hover strong,.mod-personajes .leer a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+}
+@media (prefers-reduced-motion:reduce){.mod-personajes *{transition:none!important}.mod-personajes .carta:hover img{transform:none}}
