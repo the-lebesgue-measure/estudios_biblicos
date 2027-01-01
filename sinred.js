@@ -4,8 +4,12 @@ const SinRed = (() => {
   const GUARDADO = 'guardado', FICHA = 'sinred-hecho', puede = 'serviceWorker' in navigator && 'caches' in self;
   let invitacion = null, bajando = null, alCambiar = null;
   if (puede) navigator.serviceWorker.register('sw.js').catch(console.error);
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitacion = e; alCambiar?.(); });
-  addEventListener('appinstalled', () => { invitacion = null; alCambiar?.(); });
+  // Si el navegador invita a instalar, es que no está instalada.
+  const YA = 'instalada', apuntarYa = si => { try { si ? localStorage.setItem(YA, 1) : localStorage.removeItem(YA); } catch {} };
+  const consta = () => { try { return !!localStorage.getItem(YA); } catch { return false; } };
+  const repasar = () => { alCambiar?.(); document.querySelectorAll('.poner-app').forEach(b => { b.hidden = instalada() || consta(); }); };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitacion = e; apuntarYa(false); repasar(); });
+  addEventListener('appinstalled', () => { invitacion = null; apuntarYa(true); repasar(); });
   const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
   // Instalada, guarda sola los dibujos, los índices y el buscador (unos 7 MB), para que la portada se vea entera sin internet.
@@ -109,5 +113,15 @@ const SinRed = (() => {
     vista.replaceChildren(el('div', {className: 'ancho'}, el('h1', {textContent: 'En tu dispositivo'}), el('p', {className: 'entrada', textContent: 'Instala la página y descarga los estudios para leerlos sin conexión.'}), instalar(), caja));
     descargas(caja).catch(console.error);
   }
-  return {ver};
+  // Para la portada: abre la instalación del navegador o, si no la ofrece, los pasos. No sale si ya está instalada.
+  function boton() {
+    return el('a', {className: 'boton poner-app', href: '#instalar', textContent: 'Instalar como aplicación', hidden: instalada() || consta(), onclick: e => {
+      if (!invitacion) return;
+      e.preventDefault();
+      const i = invitacion;
+      invitacion = null;
+      i.prompt();
+    }});
+  }
+  return {ver, boton};
 })();

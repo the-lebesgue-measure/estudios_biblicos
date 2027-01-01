@@ -19,6 +19,7 @@ progress{display:block;width:100%;height:6px;appearance:none;border:0;border-rad
 
 
 /* Instalar y leer sin internet */
+.poner-app{margin-top:16px;gap:10px;background:var(--fondo)}.poner-app::before{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:var(--bajar) center/contain;mask:var(--bajar) center/contain;--bajar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M4 20h16'/%3E%3C/svg%3E")}
 #vista.sinred h2{font-size:30px;margin:38px 0 10px}#vista.sinred h3{margin:22px 0 6px;font-size:21px;font-weight:600}.instalar ol{margin:0;padding-left:24px}
 .bajar{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--linea)}.bajar li{display:flex;align-items:center;gap:16px;margin:0;padding:16px 0;border-bottom:1px solid var(--linea)}.bajar div{flex:1;min-width:0}
 .bajar b{display:block;font-weight:400;font-size:21px;line-height:1.25}.bajar span{color:var(--suave);font:15px var(--letra)}.bajar progress{margin-top:8px}.bajar button{flex:none}

@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=d64976b8ee#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=d64976b8ee`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=3610f98a96#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=3610f98a96`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -140,7 +140,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=d64976b8ee`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=3610f98a96`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -167,7 +167,7 @@ function verInicio() {
   // Con ratón, los personajes se mueven un poco respecto al fondo.
   const portada = el('section', {className: 'hero'}, el('div', {className: 'dice'}, el('h1', {textContent: 'La Biblia, capítulo a capítulo'}),
     el('p', {textContent: `${numerar(total)} estudios para leer aquí o descargar en PDF. Escritos con inteligencia artificial y sin revisión de especialistas.`}),
-    el('label', {htmlFor: 'buscar', textContent: 'Buscar una palabra, un versículo o un personaje'}), buscar, el('div', {}, seguir()), el('div', {}, Planes.seguir())), escena, pie);
+    el('label', {htmlFor: 'buscar', textContent: 'Buscar una palabra, un versículo o un personaje'}), buscar, el('div', {}, seguir()), el('div', {}, Planes.seguir()), SinRed.boton()), escena, pie);
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
   vista.replaceChildren(portada, res, todo);
@@ -382,8 +382,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=d64976b8ee`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=d64976b8ee`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=3610f98a96`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=3610f98a96`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
