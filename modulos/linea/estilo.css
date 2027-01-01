@@ -140,4 +140,7 @@
 .mod-linea .fuentes a{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;padding:3px 0}
 .mod-linea .fuentes li>span,.mod-linea .fuentes li{color:var(--suave)}
 .mod-linea .fuentes a{color:var(--tinta)}
+.mod-linea .fuentes .sitio{font-size:13px;font-weight:600}
+.mod-linea .wiki{margin-top:10px;font-size:14.5px}
+.mod-linea .wiki summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .mod-linea .fuentes .nv{padding:8px 11px;border-radius:10px;border:1px dashed currentColor}

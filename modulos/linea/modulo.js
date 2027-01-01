@@ -499,9 +499,15 @@ export async function montar(raiz, ctx) {
   // «De dónde sale la fecha»: artículo, qué dice, y lo que no se pudo comprobar
   function fuentes(o, p) {
     const fu = (o.fu || []).map(q => D.fuentes && D.fuentes[q]).filter(Boolean); if (!fu.length && !o.nv) return;
-    crear('div', 'sub2', 'De dónde sale la fecha (Wikipedia en inglés)', p); const u = crear('ul', 'fuentes', null, p);
+    crear('div', 'sub2', 'De dónde sale la fecha', p); const u = crear('ul', 'fuentes', null, p);
     if (o.pas && /^(Se coloca aquí|Solo lo cuenta)/.test(o.nota || '')) crear('li', null, 'El lugar en la línea sale del orden del relato bíblico. Los artículos de abajo hablan de la época, no de este suceso.', u);
-    for (const [n, d] of fu) { const l = crear('li', null, null, u), a = crear('a', null, n, l); a.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(n.replace(/ /g, '_')); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.lang = 'en'; crear('span', null, d, l); }
+    const pon = (q, [n, d, s, r]) => {
+      const l = crear('li', null, null, q), st = D.sitios && D.sitios[s], a = crear('a', null, n, l);
+      a.href = st ? st[1] + r : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(n.replace(/ /g, '_')); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      if (!st) a.lang = 'en'; else crear('span', 'sitio', st[0], l); crear('span', null, d, l);
+    };
+    const otras = fu.filter(x => x.length > 2), wiki = fu.filter(x => x.length < 3); otras.forEach(x => pon(u, x));
+    if (wiki.length) { const w = otras.length ? crear('details', 'wiki', null, p) : p; if (otras.length) crear('summary', null, 'También en Wikipedia (' + wiki.length + ')', w); const q = otras.length ? crear('ul', 'fuentes', null, w) : u; wiki.forEach(x => pon(q, x)); }
     if (o.nv) { const l = crear('li', 'nv', null, u); crear('b', null, 'Sin comprobar', l); crear('span', null, o.nv, l); }
   }
   function cabecera(dib, color, titulo, fecha) {
@@ -574,7 +580,7 @@ export async function montar(raiz, ctx) {
     crear('div', 'cuerpo', '«Recorrido» te lleva solo por los momentos principales. «Ecos» dibuja un arco entre cada suceso y otro que lo recuerda. En los orígenes verás las vidas de Génesis 5 y 11, una junto a otra.', ficha);
     const l = crear('div', 'leyenda', null, ficha); for (const c of 'fpds') { const q = crear('div', null, null, l); crear('span', 'cert c-' + c, CERT[c][0], q); crear('span', null, CERT[c][1], q); }
     crear('div', 'cuerpo', 'La escala cambia de una época a otra: la vida de Jesús ocupa más sitio que siglos enteros. Mira los años del eje. Los reyes siguen la cronología de Edwin Thiele, y otras propuestas varían unos diez años.', ficha);
-    crear('div', 'cuerpo', 'Cada ficha trae sus referencias. «En la Biblia» da los pasajes, y si tocas uno abre su estudio. «De dónde sale la fecha» enlaza el artículo consultado y resume lo que dice. Lo que no pude confirmar en ninguna fuente lleva la marca «Sin comprobar».', ficha);
+    crear('div', 'cuerpo', 'Cada ficha trae sus referencias. «En la Biblia» da los pasajes, y si tocas uno abre su estudio. «De dónde sale la fecha» enlaza cada fuente consultada y resume lo que dice: museos, textos antiguos traducidos y enciclopedias, con Wikipedia aparte. Si dos fuentes dan años distintos, verás los dos. Lo que no pude confirmar en ninguna fuente lleva la marca «Sin comprobar».', ficha);
     if (F.length) crear('div', 'cuerpo', '«Fotos» reúne imágenes reales de ruinas, lugares y objetos. Los sucesos que tienen foto llevan una cámara pequeña.', ficha);
     crear('div', 'nota', D.creditos || '', ficha); mostrar(); pedir();
   }
