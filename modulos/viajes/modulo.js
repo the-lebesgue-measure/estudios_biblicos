@@ -1,14 +1,16 @@
 // Mapas de viajes. Sin dependencias. Todo el contenido está en datos/.
 const TAU = Math.PI * 2;
 const mx = (lon, lat) => [(lon + 180) / 360, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2];
-// Recuadros de los dos relieves, en unidades de Mercator (0 a 1).
+// Recuadros de los tres relieves, en unidades de Mercator (0 a 1). `desde` es la escala a partir de la que se usa cada uno.
 const RELIEVE = {
-  mundo: { x0: 0.5234375, y0: 0.359375, x1: 0.640625, y1: 0.4296875, px: 32768 },
-  levante: { x0: 0.583984375, y0: 0.3984375, x1: 0.60546875, y1: 0.421875, px: 131072 },
+  amplio: { x0: 0.46875, y0: 0.28125, x1: 0.7265625, y1: 0.5, desde: 0 },
+  mundo: { x0: 0.5234375, y0: 0.359375, x1: 0.640625, y1: 0.4296875, desde: 13000 },
+  levante: { x0: 0.583984375, y0: 0.3984375, x1: 0.60546875, y1: 0.421875, desde: 24000 },
 };
 const CERT = {
   firme: 'Lugar localizado', probable: 'Lugar probable', discutida: 'Lugar discutido', sin: 'Sin localizar',
 };
+const ETIQ_FECHA = { firme: 'Fecha firme', probable: 'Fecha aproximada', discutida: 'Se discute' };
 const ETIQ = { firme: 'Firme', probable: 'Probable', discutida: 'Discutida' };
 
 const el = (tag, at = {}, ...hijos) => {
@@ -53,6 +55,7 @@ function prepara(ruta) {
   for (const p of ruta.pasos) {
     p.m = mx(...p.p);
     p.alts = (p.alt || []).map(a => ({ n: a[0], m: mx(a[1], a[2]), votos: a[3], trad: a[4] }));
+    if (p.s) ant = p.d ? { m: mx(...p.d) } : null;
     if (ant) p.linea = curva([ant.m, ...(p.via || []).map(v => mx(...v)), p.m]);
     ant = p;
   }
@@ -72,13 +75,10 @@ function pintaBase(g, v, W, H, C, im, lineas) {
   const X = x => (x - v.x) * v.s + W / 2, Y = y => (y - v.y) * v.s + H / 2;
   g.fillStyle = C.fondo; g.fillRect(0, 0, W, H);
   g.imageSmoothingQuality = 'high';
-  for (const n of ['mundo', 'levante']) {
-    const r = RELIEVE[n]; if (!im[n]) continue;
-    if (n === 'levante') {
-      if (v.s < 24000) continue;
-      // El relieve fino tapa al otro: se borra antes su recuadro.
-      g.fillStyle = C.fondo; g.fillRect(X(r.x0), Y(r.y0), (r.x1 - r.x0) * v.s, (r.y1 - r.y0) * v.s);
-    }
+  for (const n of ['amplio', 'mundo', 'levante']) {
+    const r = RELIEVE[n]; if (!im[n] || v.s < r.desde) continue;
+    // El relieve más fino tapa al anterior: se borra antes su recuadro.
+    if (n !== 'amplio') { g.fillStyle = C.fondo; g.fillRect(X(r.x0), Y(r.y0), (r.x1 - r.x0) * v.s, (r.y1 - r.y0) * v.s); }
     g.drawImage(im[n], X(r.x0), Y(r.y0), (r.x1 - r.x0) * v.s, (r.y1 - r.y0) * v.s);
   }
   const vx0 = v.x - W / 2 / v.s, vx1 = v.x + W / 2 / v.s, vy0 = v.y - H / 2 / v.s, vy1 = v.y + H / 2 / v.s;
@@ -142,9 +142,9 @@ export async function montar(raiz, ctx) {
     } catch (e) { /* sin relieve quedan las costas */ }
     base.pidiendo[clave] = 0;
   };
-  pide('mundo');
+  pide('amplio');
   ctx.leerJSON('lineas.json').then(l => { base.lineas = { costa: decodifica(l.costa), rios: decodifica(l.rios) }; redibuja(); }).catch(() => {});
-  const quitaTema = ctx.alCambiarTema?.(() => { base.im = {}; pide('mundo'); redibuja(); });
+  const quitaTema = ctx.alCambiarTema?.(() => { base.im = {}; pide('amplio'); redibuja(); });
   if (typeof quitaTema === 'function') limpiar.push(quitaTema);
 
   const [idr, idp] = (ctx.sub || '').split('-');
@@ -155,33 +155,38 @@ export async function montar(raiz, ctx) {
 }
 
 function portada(raiz, ctx, datos, base, avisar, limpiar) {
-  const minis = [];
+  const minis = new Map();
+  const tarjeta = r => {
+    const c = el('canvas', { class: 'vj-mini', 'aria-hidden': 'true' }); minis.set(c, { r, ve: false });
+    return el('li', {}, el('a', { class: 'vj-tarjeta', href: '#viajes-' + r.id }, c, el('h3', {}, r.titulo), el('p', { class: 'vj-datos' }, `${r.cuando} · ${r.pasos.length} paradas`), el('p', {}, r.resumen)));
+  };
+  const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const secciones = datos.grupos.map(([id, n]) => [n, el('section', { class: 'vj-grupo', 'aria-label': n }, el('h2', {}, n), el('ul', { class: 'vj-rejilla' }, datos.rutas.filter(r => r.grupo === id).map(tarjeta)))]);
   raiz.append(el('div', { class: 'vj-lista' },
     el('h1', {}, 'Mapas de viajes'),
-    el('p', { class: 'vj-entrada' }, 'Elige un viaje y síguelo parada a parada. En cada una verás qué pasó, dónde está hoy y si el lugar es seguro o se discute.'),
-    el('ul', { class: 'vj-rejilla' }, datos.rutas.map(r => {
-      const c = el('canvas', { class: 'vj-mini', 'aria-hidden': 'true' }); minis.push([c, r]);
-      return el('li', {}, el('a', { class: 'vj-tarjeta', href: '#viajes-' + r.id }, c, el('h2', {}, r.titulo), el('p', { class: 'vj-datos' }, `${r.sub} · ${r.pasos.length} paradas`), el('p', {}, r.resumen)));
-    })),
+    el('p', { class: 'vj-entrada' }, `${datos.rutas.length} viajes para seguir parada a parada. En cada uno verás qué pasó, dónde está hoy, si el lugar es seguro o se discute, y qué ocurría a la vez en otros pueblos.`),
+    el('nav', { class: 'vj-saltos', 'aria-label': 'Épocas' }, secciones.map(([n, s]) => el('button', { type: 'button', class: 'vj-boton', onclick: () => s.scrollIntoView({ behavior: suave, block: 'start' }) }, n))),
+    secciones.map(x => x[1]),
     creditos(false)));
-  const pinta = () => {
+  const pinta = c => {
+    const m = minis.get(c), r = m.r, W = c.clientWidth, H = c.clientHeight; if (!W || !m.ve) return;
     const C = colores(ctx.tema), dpr = Math.min(devicePixelRatio || 1, 2);
-    for (const [c, r] of minis) {
-      const W = c.clientWidth, H = c.clientHeight; if (!W) continue;
-      c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
-      const pts = r.pasos.flatMap(p => p.linea || [p.m]);
-      const v = encuadre(pts, W, H, { l: 26, r: 26, t: 24, b: 24 }, 30000);
-      pintaBase(g, v, W, H, C, { mundo: base.im.mundo }, base.lineas);
-      const X = x => (x - v.x) * v.s + W / 2, Y = y => (y - v.y) * v.s + H / 2;
-      g.strokeStyle = C.rojo; g.lineWidth = 2; g.lineJoin = g.lineCap = 'round';
-      for (const p of r.pasos) if (p.linea) pintaLinea(g, p.linea, X, Y);
-      g.fillStyle = C.rojo;
-      for (const p of r.pasos) { g.beginPath(); g.arc(X(p.m[0]), Y(p.m[1]), 2.6, 0, TAU); g.fill(); }
-    }
+    c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+    const v = encuadre(r.pasos.flatMap(p => p.linea || [p.m]), W, H, { l: 26, r: 26, t: 24, b: 24 }, 30000);
+    pintaBase(g, v, W, H, C, { amplio: base.im.amplio }, base.lineas);
+    const X = x => (x - v.x) * v.s + W / 2, Y = y => (y - v.y) * v.s + H / 2;
+    g.strokeStyle = C.rojo; g.lineWidth = 2; g.lineJoin = g.lineCap = 'round';
+    for (const p of r.pasos) if (p.linea) pintaLinea(g, p.linea, X, Y);
+    g.fillStyle = C.rojo;
+    for (const p of r.pasos) { g.beginPath(); g.arc(X(p.m[0]), Y(p.m[1]), 2.6, 0, TAU); g.fill(); }
   };
-  avisar.add(pinta);
-  const ro = new ResizeObserver(pinta); ro.observe(raiz); limpiar.push(() => ro.disconnect());
-  pinta();
+  const todas = () => { for (const c of minis.keys()) pinta(c); };
+  avisar.add(todas);
+  // Solo se dibujan las tarjetas que están cerca de la pantalla.
+  const io = new IntersectionObserver(es => { for (const e of es) { const m = minis.get(e.target); if (e.isIntersecting && !m.ve) { m.ve = true; pinta(e.target); } else if (!e.isIntersecting && m.ve) { m.ve = false; e.target.width = e.target.height = 0; } } }, { rootMargin: '300px' });
+  for (const c of minis.keys()) io.observe(c);
+  let ancho = 0; const ro = new ResizeObserver(() => { if (raiz.clientWidth !== ancho) { ancho = raiz.clientWidth; todas(); } }); ro.observe(raiz);
+  limpiar.push(() => { ro.disconnect(); io.disconnect(); });
 }
 
 function creditos(titulo = true) {
@@ -206,10 +211,22 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
       el('button', { class: 'vj-boton', type: 'button', 'aria-label': 'Encuadrar esta parada', onclick: () => encaja(true) }, svg('0 0 24 24', '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>')),
       el('button', { class: 'vj-boton', type: 'button', 'aria-label': 'Acercar', onclick: () => zoom(1.7) }, '+'),
       el('button', { class: 'vj-boton', type: 'button', 'aria-label': 'Alejar', onclick: () => zoom(1 / 1.7) }, '−')));
-  const texto = el('div', { class: 'vj-texto' });
+  const texto = el('div', { class: 'vj-texto' }), titulillo = el('p', { class: 'vj-titulillo', 'aria-live': 'polite' });
+  let grande = false;
+  const btnGrande = el('button', { class: 'vj-boton vj-ampliar', type: 'button', 'aria-pressed': 'false', onclick: () => amplia(!grande) }, 'Ampliar mapa');
+  mapa.querySelector('.vj-arriba').append(btnGrande);
   const ant = el('button', { class: 'vj-boton', type: 'button', onclick: () => ir(paso - 1) }, 'Anterior');
   const sig = el('button', { class: 'vj-boton vj-sig', type: 'button', onclick: () => ir(paso < N ? paso + 1 : 0) });
-  raiz.append(el('div', { class: 'vj-viaje' }, mapa, el('section', { class: 'vj-panel', 'aria-label': 'Parada' }, texto, el('div', { class: 'vj-nav' }, ant, sig))));
+  const caja = el('div', { class: 'vj-viaje' }, mapa, el('section', { class: 'vj-panel', 'aria-label': 'Parada' }, texto, titulillo, el('div', { class: 'vj-nav' }, ant, sig)));
+  raiz.append(caja);
+  function amplia(si) {
+    if (si === grande) return; grande = si;
+    caja.classList.toggle('vj-grande', si); btnGrande.setAttribute('aria-pressed', String(si)); btnGrande.textContent = si ? 'Ver el texto' : 'Ampliar mapa';
+    tocado = false;
+    try { if (si) caja.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement === caja) document.exitFullscreen().catch(() => {}); } catch (_) { /* sin pantalla completa basta con esconder el texto */ }
+  }
+  on(document, 'fullscreenchange', () => { if (!document.fullscreenElement) amplia(false); });
+  limpiar.push(() => { if (document.fullscreenElement === caja) document.exitFullscreen().catch(() => {}); });
 
   // ---------- texto ----------
   const muestra = (trazo, punto) => svg('0 0 38 16', trazo + punto);
@@ -227,21 +244,31 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
     sig.textContent = paso === 0 ? 'Empezar' : paso < N ? 'Siguiente' : 'Volver al principio';
     texto.replaceChildren(...(paso === 0 ? intro() : parada(ruta.pasos[paso - 1])).filter(Boolean));
     texto.scrollTop = 0;
+    titulillo.textContent = paso === 0 ? ruta.titulo : `${paso}. ${ruta.pasos[paso - 1].n}`;
     if (foco) texto.querySelector('h1').focus({ preventScroll: true });
   }
   function bloqueVariantes() {
     return el('div', { class: 'vj-bloque vj-variantes' }, el('h2', {}, 'Otras rutas propuestas'), el('p', { class: 'vj-nota' }, 'Toca una para verla en el mapa. Las líneas son aproximadas.'),
       ruta.variantes.map(x => el('button', { class: 'vj-variante', type: 'button', 'aria-pressed': String(varSel === x), onclick: () => { const y = texto.scrollTop; varSel = varSel === x ? null : x; verVar = true; panel(); texto.scrollTop = y; encaja(true); } }, el('b', {}, x.n), x.t)));
   }
+  const M = ruta.mt;
+  const aLaVez = lista => el('ul', { class: 'vj-vez' }, lista.map(([donde, c, cuando, t, f]) => el('li', {},
+    el('p', { class: 'vj-donde' }, el('b', {}, donde), ' · ' + cuando), el('p', {}, t),
+    el('p', { class: 'vj-nota vj-pie' }, el('span', { class: 'vj-chip ' + c }, ETIQ_FECHA[c]), el('a', { href: M.fu[f][1], target: '_blank', rel: 'noopener noreferrer' }, M.fu[f][0])))));
+  const enlacesVez = () => {
+    const a = [ctx.hay?.('pueblos') && el('a', { href: '#pueblos-' + M.ep[0] }, `Mapa de pueblos: ${M.ep[1]}`), ...(ctx.hay?.('linea') ? M.lin.slice(0, 2).map(([id, t]) => el('a', { href: '#linea-' + id }, `Línea del tiempo: ${t}`)) : [])].filter(Boolean);
+    return a.length ? el('div', { class: 'vj-refs' }, a) : null;
+  };
   function intro() {
-    const fuentes = el('ol', { class: 'vj-fuentes' }, ruta.fuentes.map(([t, u]) => el('li', {}, u ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, t) : t)));
+    const fuentes = el('ol', { class: 'vj-fuentes' }, [...ruta.fuentes, ...M.fu].map(([t, u]) => el('li', {}, u ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, t) : t)));
     return [
-      el('div', { class: 'vj-cabeza' }, el('div', {}, el('p', { class: 'vj-num' }, ruta.sub), el('h1', { tabindex: '-1' }, ruta.titulo), el('p', { class: 'vj-hoy' }, `${N} paradas · al menos unos ${miles(ruta.km)} km`)), dibujo(ruta.dib, '')),
+      el('div', { class: 'vj-cabeza' }, el('div', {}, el('p', { class: 'vj-num' }, `${ruta.sub} · ${ruta.cuando}`), el('h1', { tabindex: '-1' }, ruta.titulo), el('p', { class: 'vj-hoy' }, `${N} paradas · al menos unos ${miles(ruta.km)}\u00a0km`)), dibujo(ruta.dib, '')),
       el('p', { class: 'vj-cuerpo' }, ruta.resumen),
       verVar && bloqueVariantes(),
       el('div', { class: 'vj-bloque' }, el('h2', {}, 'Antes de empezar'),
         ruta.antes.map(([t, e, x]) => el('div', { style: 'margin-top:14px' }, el('span', { class: 'vj-chip ' + e }, ETIQ[e]), el('h3', {}, t), el('p', {}, x)))),
       ruta.variantes && !verVar && bloqueVariantes(),
+      el('div', { class: 'vj-bloque' }, el('h2', {}, 'Mientras tanto, en otros pueblos'), M.nota ? el('p', { class: 'vj-nota' }, M.nota) : null, aLaVez(M.i), enlacesVez()),
       el('div', { class: 'vj-bloque' }, el('h2', {}, 'Cómo leer el mapa'), leyenda()),
       el('div', { class: 'vj-bloque' }, el('h2', {}, 'Todas las paradas'),
         el('ol', { class: 'vj-paradas' }, ruta.pasos.map((p, i) => el('li', {}, el('button', { type: 'button', onclick: () => ir(i + 1) }, el('span', {}, String(i + 1)), p.n))))),
@@ -253,7 +280,7 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
   function parada(p) {
     const filas = p.votos ? [{ n: p.hoy.replace(/[¿?]/g, ''), votos: p.votos, trad: p.trad }, ...p.alts] : p.alts;
     const cuenta = a => a.votos ? `${a.votos} ${a.votos === 1 ? 'obra' : 'obras'}` : a.trad ? 'tradición' : '';
-    const hayVotos = filas.some(a => a.votos);
+    const hayVotos = filas.some(a => a.votos), vez = M.i.filter(x => x[5] === p.id);
     return [
       el('div', { class: 'vj-cabeza' }, el('div', {},
         el('p', { class: 'vj-num' }, `Parada ${paso} de ${N}`),
@@ -266,6 +293,7 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
         p.alts.length ? [el('h3', { style: 'margin-top:14px' }, 'Lugares propuestos'),
           el('ul', { class: 'vj-tabla' }, filas.filter(a => a.n).map(a => el('li', {}, el('span', {}, a.n), el('span', {}, cuenta(a))))),
           hayVotos ? el('p', { class: 'vj-nota', style: 'margin-top:8px' }, 'Número de atlas, diccionarios y comentarios que lo apoyan o lo ven posible, según OpenBible.info. Una misma obra puede contar en varios. No es una votación sobre la verdad.') : null] : null),
+      vez.length ? el('div', { class: 'vj-bloque' }, el('h2', {}, 'Mientras tanto'), aLaVez(vez)) : null,
       verVar && bloqueVariantes(),
     ];
   }
@@ -273,17 +301,17 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
   // ---------- cámara ----------
   const margen = () => ({ l: 44, r: 62, t: 72, b: 34 });
   function meta() {
-    let pts, tope = 120000;
+    let pts, tope = 400000;
     if (varSel) pts = varSel.linea;
     else if (verVar) pts = ruta.variantes.flatMap(x => x.linea).concat(ruta.pasos.map(p => p.m));
     else if (paso === 0) pts = ruta.pasos.flatMap(p => p.linea || [p.m]);
-    else { const p = ruta.pasos[paso - 1]; pts = [...(p.linea || [p.m]), ...p.alts.map(a => a.m)]; if (!p.linea && !p.alts.length) tope = 20000; }
+    else { const p = ruta.pasos[paso - 1]; pts = [...(p.linea || [p.m]), ...p.alts.map(a => a.m)]; if (!p.linea && !p.alts.length) tope = 20000; else if (!p.linea) tope = 120000; }
     const r = RELIEVE.levante, dentro = pts.every(([x, y]) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1);
     return encuadre(pts, W, H, margen(), dentro ? tope : Math.min(tope, 48000));
   }
   function acota(q) {
-    const r = RELIEVE.mundo, smin = Math.max(W / (r.x1 - r.x0), H / (r.y1 - r.y0));
-    q.s = Math.min(Math.max(q.s, smin), 300000);
+    const r = RELIEVE.amplio, smin = Math.max(W / (r.x1 - r.x0), H / (r.y1 - r.y0));
+    q.s = Math.min(Math.max(q.s, smin), 1500000);
     const mw = W / 2 / q.s, mh = H / 2 / q.s;
     q.x = Math.min(Math.max(q.x, r.x0 + mw), r.x1 - mw); q.y = Math.min(Math.max(q.y, r.y0 + mh), r.y1 - mh);
     return q;
@@ -324,8 +352,10 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
     cancelAnimationFrame(sucio); sucio = 0; if (!W || !v) return;
     const C = colores(ctx.tema), dpr = Math.min(devicePixelRatio || 1, 2);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const r = RELIEVE.levante;
-    if (!base.im.levante && v.s * dpr > 42000 && v.x + W / 2 / v.s > r.x0 && v.x - W / 2 / v.s < r.x1 && v.y - H / 2 / v.s < r.y1 && v.y + H / 2 / v.s > r.y0) pide('levante');
+    for (const [n, k] of [['mundo', 19000], ['levante', 42000]]) {
+      const r = RELIEVE[n];
+      if (!base.im[n] && v.s >= r.desde && v.s * dpr > k && v.x + W / 2 / v.s > r.x0 && v.x - W / 2 / v.s < r.x1 && v.y - H / 2 / v.s < r.y1 && v.y + H / 2 / v.s > r.y0) pide(n);
+    }
     pintaBase(g, v, W, H, C, base.im, base.lineas);
     const X = x => (x - v.x) * v.s + W / 2, Y = y => (y - v.y) * v.s + H / 2;
     g.lineJoin = g.lineCap = 'round';
@@ -348,7 +378,7 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
     });
     g.setLineDash([]);
 
-    const cajas = [[0, 0, btnVar ? 268 : 104, 62], [W - 62, H - 166, W, H]], choca = c => cajas.some(d => c[0] < d[2] && c[2] > d[0] && c[1] < d[3] && c[3] > d[1]);
+    const cajas = [[0, 0, mapa.querySelector('.vj-arriba').lastChild.offsetLeft + mapa.querySelector('.vj-arriba').lastChild.offsetWidth + 16, 62], [W - 62, H - 166, W, H]], choca = c => cajas.some(d => c[0] < d[2] && c[2] > d[0] && c[1] < d[3] && c[3] > d[1]);
     const rotulo = (t, x, y, sep, { peso = 500, tam = 13, color = C.tinta, forzar = false } = {}) => {
       g.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; const w = g.measureText(t).width, h = tam;
       const op = [[sep, h * .36], [-sep - w, h * .36], [-w / 2, -sep - 2], [-w / 2, sep + h], [-w, sep + h], [0, sep + h], [-w, -sep - 2], [0, -sep - 2]];
@@ -383,8 +413,8 @@ function viaje(raiz, ctx, ruta, idp, datos, base, avisar, pide, limpiar) {
       g.beginPath(); g.moveTo(x, y - R); g.lineTo(x + R, y); g.lineTo(x, y + R); g.lineTo(x - R, y); g.closePath();
       g.fillStyle = C.fondo; g.fill(); g.strokeStyle = C.tinta; g.lineWidth = 2; g.stroke();
     }
-    const nombre = o => o.es && act ? (act.p === o.p.p ? act.n : o.p.n) : o.p.n;
-    const limpio = t => t.replace(/[¿?]/g, '').replace(/^(De vuelta a|Vuelta a|Vuelta por las|Otra vez en) /, '').replace(/, en .*| \(.*/, '').replace(/^./, c => c.toUpperCase());
+    const nombre = o => o.es && act ? act.n : o.p.n;
+    const limpio = t => t.replace(/[¿?]/g, '').replace(/^(De vuelta a|De vuelta en|Vuelta a|Vuelta por las|Otra vez en|Salida de|Entrada en) /, '').replace(/, .*| \(.*|: .*| otra vez$/, '').replace(/^./, c => c.toUpperCase());
     for (const o of lista) if (o.es && !o.fuera) rotulo(limpio(nombre(o)), o.x, o.y, 15, { peso: 700, tam: 15, forzar: true });
     for (const a of rombos) if (a.x > -5 && a.x < W + 5 && a.y > 0 && a.y < H) rotulo(a.n, a.x, a.y, 11, { tam: 13 });
     const cerca = lista.filter(o => !o.es && !o.fuera).sort((a, b) => Math.min(...a.is.map(i => Math.abs(i - paso + 1))) - Math.min(...b.is.map(i => Math.abs(i - paso + 1))));
