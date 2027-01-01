@@ -73,7 +73,7 @@ const Palabra = (() => {
     const ir = (k, t) => l.caps[k - 1] ? el('a', {href: `#palabra-${l.id}-${k}`, textContent: t}) : el('span');
     const pasos = () => el('nav', {className: 'pasos ui'}, ir(n - 1, `← ${n - 1}`), el('a', {href: '#palabra-' + l.id, textContent: 'Capítulos'}), ir(n + 1, `${n + 1} →`));
     const estudio = libros().find(x => x.id === l.id)?.caps.find(c => c[0] === n);
-    vista.replaceChildren(pasos(), el('div', {className: 'cab'}, el('h1', {textContent: titulo}), el('p', {textContent: l.caps[n - 1].replace(/^Salmo \d+\. /, '')})), capas(),
+    vista.replaceChildren(pasos(), el('div', {className: 'cab'}, el('h1', {textContent: titulo}), el('p', {textContent: l.caps[n - 1].replace(/^Salmo \d+\. /, '')})), capas(), Lectura.control(),
       ...v.map(x => x[0] === 's' ? el('h2', {className: 'secc', textContent: x[1]}) :
         el('section', {className: 'ver', id: 'pp' + x[0]}, el('p', {}, el('b', {}, el('a', {href: `#${aqui}-${x[0]}`, textContent: x[0]})), el('span', {textContent: x[1]})),
           x[2].length ? el('div', {className: 'pals' + (he ? ' he' : '')}, ...x[2].map(pal)) : el('p', {className: 'falta', textContent: `Este versículo no está en el texto ${he ? 'hebreo' : 'griego'} que se usa aquí.`}))),

@@ -1,7 +1,7 @@
 'use strict';
 // Lo que permite abrir la página sin internet.
 // CODIGO guarda el código de esta versión. GUARDADO, lo que se ha leído o descargado, sin la parte ?v= de la dirección.
-const CODIGO = 'codigo-4bb5d63497', GUARDADO = 'guardado', ESPERA = 4000;
+const CODIGO = 'codigo-cc0a7c6a41', GUARDADO = 'guardado', ESPERA = 4000;
 const FIJOS = ['./', 'app.webmanifest', 'iconos/icono.svg', 'iconos/icono-192.png', 'datos/indice.gz',
   ...['newsreader-latin-opsz-normal', 'newsreader-latin-wght-italic', 'inter-latin-wght-normal'].map(f => `letras/${f}.woff2`)];
 const limpia = u => { const x = new URL(u); x.search = x.hash = ''; return x.href; };

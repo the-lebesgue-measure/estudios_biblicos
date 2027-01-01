@@ -1,27 +1,42 @@
 'use strict';
 // Botón flotante de los capítulos: dice en qué parte se está y abre el índice y el tamaño de letra (guardado solo en el dispositivo).
 const Lectura = (() => {
-  const TAMANOS = [['1', 'normal'], ['1.12', 'grande'], ['1.25', 'muy grande']];
-  const guardado = () => { try { const t = localStorage.getItem('letra'); return TAMANOS.some(x => x[0] === t) ? t : '1'; } catch { return '1'; } };
-  const aplicar = t => document.documentElement.style.setProperty('--zoom', t);
-  aplicar(guardado());
+  const TAMANOS = ['0.7', '0.8', '0.9', '1', '1.12', '1.25', '1.4'];
+  let puesto = '1';
+  try { const t = localStorage.getItem('letra'); if (TAMANOS.includes(t)) puesto = t; } catch {}
+  const aplicar = t => { puesto = t; document.documentElement.style.setProperty('--zoom', t); };
+  aplicar(puesto);
   let alMover = null;
   addEventListener('scroll', () => alMover?.(), {passive: true});
 
+  // «A−» y «A+», con el tamaño en medio. Vale para los capítulos y para «Palabra por palabra».
+  function control(envolver = f => f()) {
+    const cuanto = el('output'), boton = (d, textContent, ariaLabel) => el('button', {type: 'button', textContent, ariaLabel, onclick: () => {
+      const t = TAMANOS[TAMANOS.indexOf(puesto) + d];
+      if (!t) return;
+      envolver(() => aplicar(t));
+      try { localStorage.setItem('letra', t); } catch {}
+      poner();
+    }});
+    const menos = boton(-1, 'A−', 'Letra más pequeña'), mas = boton(1, 'A+', 'Letra más grande');
+    const poner = () => {
+      const i = TAMANOS.indexOf(puesto);
+      cuanto.textContent = `${Math.round(TAMANOS[i] * 100)} %`;
+      menos.disabled = !i;
+      mas.disabled = i === TAMANOS.length - 1;
+    };
+    poner();
+    return el('div', {className: 'util letra', role: 'group', ariaLabel: 'Tamaño de letra'}, el('span', {textContent: 'Letra'}), menos, cuanto, mas);
+  }
+
   function hoja(partes, actual, art) {
     const ir = d => { h.close(); d.scrollIntoView(); };
-    const letras = el('div', {className: 'util letra', role: 'group', ariaLabel: 'Tamaño de letra'}, el('span', {textContent: 'Letra'}), ...TAMANOS.map(([t, nombre], i) => {
-      const b = el('button', {type: 'button', textContent: 'A', ariaLabel: 'Letra ' + nombre, style: `font-size:${15 + i * 4}px`, onclick: () => {
-        // Al cambiar la letra todo se mueve: se vuelve a la parte que se estaba leyendo.
-        const y = actual?.getBoundingClientRect().top, alto = actual?.parentNode.offsetHeight;
-        aplicar(t);
-        try { localStorage.setItem('letra', t); } catch {}
-        if (actual) scrollBy(0, actual.getBoundingClientRect().top - y * actual.parentNode.offsetHeight / alto);
-        letras.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      }});
-      b.setAttribute('aria-pressed', t === guardado());
-      return b;
-    }));
+    // Al cambiar la letra todo se mueve: se vuelve a la parte que se estaba leyendo.
+    const letras = control(cambiar => {
+      const y = actual?.getBoundingClientRect().top, alto = actual?.parentNode.offsetHeight;
+      cambiar();
+      if (actual) scrollBy(0, actual.getBoundingClientRect().top - y * actual.parentNode.offsetHeight / alto);
+    });
     const lista = el('ol', {}, ...partes.map(([d, t]) => {
       const b = el('button', {type: 'button', textContent: t, onclick: () => ir(d)});
       if (d === actual) b.setAttribute('aria-current', 'true');
@@ -61,5 +76,5 @@ const Lectura = (() => {
     art.after(boton);
     mirar();
   }
-  return {montar};
+  return {montar, control};
 })();
