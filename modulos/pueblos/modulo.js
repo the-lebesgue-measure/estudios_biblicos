@@ -2,7 +2,7 @@
 const TAU = Math.PI * 2;
 const mx = (lon, lat) => [(lon + 180) / 360, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2];
 const RELIEVE = {
-  mundo: { x0: 0.5234375, y0: 0.3515625, x1: 0.6796875, y1: 0.46875 },
+  mundo: { x0: 0.46875, y0: 0.28125, x1: 0.7265625, y1: 0.5 },
   levante: { x0: 0.59375, y0: 0.39453125, x1: 0.60546875, y1: 0.416015625 },
 };
 // Las siluetas se guardan en unidades locales: (mercator - ORIGEN) * K
@@ -125,12 +125,15 @@ function encuadre(pts, W, H, m, smax) {
   return { x: (x0 + x1) / 2 - (m.l - m.r) / 2 / s, y: (y0 + y1) / 2 - (m.t - m.b) / 2 / s, s };
 }
 function acota(q, W, H) {
-  const r = RELIEVE.mundo; q.s = Math.min(Math.max(q.s, W / (r.x1 - r.x0), H / (r.y1 - r.y0)), 260000);
-  const a = W / 2 / q.s, b = H / 2 / q.s; q.x = Math.min(Math.max(q.x, r.x0 + a), r.x1 - a); q.y = Math.min(Math.max(q.y, r.y0 + b), r.y1 - b); return q;
+  const r = RELIEVE.mundo; q.s = Math.min(Math.max(q.s, Math.min(W / (r.x1 - r.x0), H / (r.y1 - r.y0))), 260000);
+  // Si la base no llena el cuadro en un sentido, se queda centrada.
+  const eje = (c, m, i, f) => f - i < 2 * m ? (i + f) / 2 : Math.min(Math.max(c, i + m), f - m);
+  q.x = eje(q.x, W / 2 / q.s, r.x0, r.x1); q.y = eje(q.y, H / 2 / q.s, r.y0, r.y1); return q;
 }
 const cajaVista = n => VISTAS[n].map(p => mx(...p));
 const lejos = ep => ep.modo === 'noe' ? 'noe' : ep.id === 'iglesia' ? 'roma' : 'todo';
-const vistaDe = ep => ep.vista === 'todo' ? lejos(ep) : ep.vista;
+const amplia = ep => ep.amplia.map(p => mx(...p));
+const encuadreDe = (ep, n) => n === 'completo' ? amplia(ep) : cajaVista(n === 'todo' ? lejos(ep) : n);
 const muestra = (f, c, ctx) => el('span', { class: 'pb-color' + (c === 'disc' ? ' disc' : ''), 'data-f': f, style: `--c:${TINTE[f][oscuro(ctx) ? 1 : 0]}` });
 
 export async function montar(raiz, ctx) {
@@ -181,7 +184,7 @@ function portada(raiz, ctx, D, base, avisar, limpiar) {
     for (const [c, e] of minis) {
       const W = c.clientWidth, H = c.clientHeight; if (!W) continue; prepara(e);
       c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const v = acota(encuadre(cajaVista(vistaDe(e)), W, H, { l: 4, r: 4, t: 4, b: 4 }, 60000), W, H);
+      const v = acota(encuadre(encuadreDe(e, e.vista), W, H, { l: 4, r: 4, t: 4, b: 4 }, 60000), W, H);
       pintaBase(g, v, W, H, C, { mundo: base.im.mundo }); pintaTierras(g, v, W, H, dpr, o, e, 1, null, true); pintaLineas(g, v, W, H, C, base.lin);
       for (const p of e.pueblos) if (p.m) { g.beginPath(); g.arc((p.m[0] - v.x) * v.s + W / 2, (p.m[1] - v.y) * v.s + H / 2, 3.2, 0, TAU); g.fillStyle = TINTE[p.f][o ? 1 : 0]; g.fill(); }
     }
@@ -202,8 +205,9 @@ function mapa(raiz, ctx, D, ie, idp, base, avisar, pide, limpiar) {
 
   const lienzo = el('canvas', { class: 'pb-lienzo', role: 'img' }), g = lienzo.getContext('2d');
   const bCerca = el('button', { class: 'pb-boton', type: 'button', onclick: () => cambiaVista('cerca') }, 'Canaán');
-  const bTodo = el('button', { class: 'pb-boton', type: 'button', onclick: () => cambiaVista('todo') }, 'Todo el mapa');
-  const vistas = el('div', { class: 'pb-vistas', role: 'group', 'aria-label': 'Zona del mapa' }, bCerca, bTodo);
+  const bTodo = el('button', { class: 'pb-boton', type: 'button', onclick: () => cambiaVista('todo') }, 'Región');
+  const bCompleto = el('button', { class: 'pb-boton', type: 'button', onclick: () => cambiaVista('completo') }, 'Completo');
+  const vistas = el('div', { class: 'pb-vistas', role: 'group', 'aria-label': 'Zona del mapa' }, bCerca, bTodo, bCompleto);
   const punta = el('div', { class: 'pb-punta', hidden: true });
   const caja = el('div', { class: 'pb-mapa' }, lienzo, punta,
     el('div', { class: 'pb-arriba' }, el('a', { class: 'pb-boton', href: '#pueblos', 'aria-label': 'Volver a todas las épocas' }, '‹ Épocas'), vistas),
@@ -270,13 +274,13 @@ function mapa(raiz, ctx, D, ie, idp, base, avisar, pide, limpiar) {
     if (sel) {
       const [a, b, c, d] = sel.caja, q = encuadre([[a, b], [c, d]], W, H, { l: 46, r: 62, t: 78, b: 40 }, sel.m ? 30000 : 42000);
       // Un pueblo pequeño dentro de la vista actual no necesita otro encuadre
-      if (sel.m && vista === 'todo') q.s = Math.min(q.s, 9000);
+      if (sel.m && vista !== 'cerca') q.s = Math.min(q.s, 9000);
       if (ep.modo === 'noe') q.s = Math.min(q.s, 5000);
       return q;
     }
-    return encuadre(cajaVista(vista === 'cerca' ? cerca() : lejos(ep)), W, H, margen(), 60000);
+    return encuadre(encuadreDe(ep, vista === 'cerca' ? cerca() : vista), W, H, margen(), 60000);
   }
-  const botones = () => { vistas.hidden = !!ep.solo; bCerca.setAttribute('aria-pressed', String(vista === 'cerca')); bTodo.setAttribute('aria-pressed', String(vista === 'todo')); };
+  const botones = () => { vistas.hidden = !!ep.solo; bCompleto.hidden = !ep.amplia; for (const [b, n] of [[bCerca, 'cerca'], [bTodo, 'todo'], [bCompleto, 'completo']]) b.setAttribute('aria-pressed', String(vista === n)); };
   const pon = () => { ctx.ponerSub(ep.id + (sel ? '-' + sel.id : '')); };
   function vuela(camara, mezcla) {
     if (!W) return; cancelAnimationFrame(anim); const a = v, b = camara ? acota(meta(), W, H) : v;
@@ -294,7 +298,7 @@ function mapa(raiz, ctx, D, ie, idp, base, avisar, pide, limpiar) {
   function elige(p, foco) {
     sel = p; aviso = ''; pon(); panel(foco); if (!p) { vuela(false); pinta(); return; }
     const [a, b, c, d] = p.caja, x = ((a + c) / 2 - v.x) * v.s, y = ((b + d) / 2 - v.y) * v.s, t = Math.max(c - a, d - b) * v.s;
-    const dentro = Math.abs(x) < W / 2 - 40 && y > -H / 2 + 66 && y < H / 2 - 30, bien = p.m ? v.s > (ep.modo === 'noe' ? 1500 : 8000) || vista === 'todo' : t > 46 && t < Math.max(W, H) * 1.3;
+    const dentro = Math.abs(x) < W / 2 - 40 && y > -H / 2 + 66 && y < H / 2 - 30, bien = p.m ? v.s > (ep.modo === 'noe' ? 1500 : 8000) || vista !== 'cerca' : t > 46 && t < Math.max(W, H) * 1.3;
     if (dentro && bien) pinta(); else { tocado = true; vuela(true); }
   }
   function ir(i, id) {
@@ -304,8 +308,12 @@ function mapa(raiz, ctx, D, ie, idp, base, avisar, pide, limpiar) {
     if (antes && !sel) aviso = `${antes.n} no aparece en este mapa.`;
     // La cámara no se mueve al pasar de época, para poder comparar.
     const mueve = (sel && id) || (ep.solo && ep.solo !== vista) || ep.modo === 'noe' || ant.modo === 'noe';
+    const previa = vista;
     if (ep.solo) vista = ep.solo; else if (ant.modo === 'noe') vista = ep.vista === 'todo' ? 'todo' : 'cerca';
-    botones(); pon(); panel(true); vuela(mueve, true);
+    // Salvo si el imperio nuevo no cabe en la zona que se está viendo.
+    else if (vista === 'todo' && ep.vista === 'completo') vista = 'completo'; else if (vista === 'completo' && !ep.amplia) vista = 'todo';
+    const cambia = vista !== previa || (vista === 'completo' && !tocado && !sel);
+    botones(); pon(); panel(true); vuela(mueve || cambia, true);
   }
   const zoom = (f, px = W / 2, py = H / 2) => {
     if (!v) return; cancelAnimationFrame(anim); k = 1; ant = null; tocado = true;
@@ -325,7 +333,7 @@ function mapa(raiz, ctx, D, ie, idp, base, avisar, pide, limpiar) {
     if (ant && k < 1) pintaTierras(g, v, W, H, dpr, o, ant, 1 - k, null);
     pintaTierras(g, v, W, H, dpr, o, ep, k, sel); pintaLineas(g, v, W, H, C, base.lin);
 
-    const cajas = [[0, 0, 108, 60], [W - 196, 0, W, 60], [W - 60, H - 112, W, H]], choca = c => cajas.some(d => c[0] < d[2] && c[2] > d[0] && c[1] < d[3] && c[3] > d[1]);
+    const cajas = [[0, 0, 108, 60], [W - vistas.offsetWidth - 14, 0, W, 60], [W - 60, H - 112, W, H]], choca = c => cajas.some(d => c[0] < d[2] && c[2] > d[0] && c[1] < d[3] && c[3] > d[1]);
     // Un rótulo no puede quedar más cerca de otro punto que del suyo.
     const hasta = (c, q) => Math.hypot(Math.max(c[0] - q.x, 0, q.x - c[2]), Math.max(c[1] - q.y, 0, q.y - c[3]));
     const ajeno = (c, de) => puntos.some(q => q !== de && hasta(c, q) < hasta(c, de) + 5);
@@ -419,9 +427,9 @@ function mapa(raiz, ctx, D, ie, idp, base, avisar, pide, limpiar) {
     if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); ir(ie + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(ie - 1); } else if (e.key === 'Escape' && sel) elige(null, true);
   });
-  vista = ep.vista === 'todo' ? 'todo' : 'cerca';
+  vista = ep.vista === 'todo' || ep.vista === 'completo' ? ep.vista : 'cerca';
   // Si la dirección trae un pueblo lejano, se parte del mapa entero.
-  if (sel) { const a = cajaVista(cerca()); if (sel.lm[0] < a[0][0] || sel.lm[0] > a[1][0] || sel.lm[1] > a[0][1] || sel.lm[1] < a[1][1]) vista = 'todo'; }
+  if (sel && vista === 'cerca') { const a = cajaVista(cerca()); if (sel.lm[0] < a[0][0] || sel.lm[0] > a[1][0] || sel.lm[1] > a[0][1] || sel.lm[1] < a[1][1]) vista = ep.amplia ? 'completo' : 'todo'; }
   const ro = new ResizeObserver(() => {
     const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h || (w === W && h === H)) return;
     W = w; H = h; const dpr = Math.min(devicePixelRatio || 1, 2); lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
