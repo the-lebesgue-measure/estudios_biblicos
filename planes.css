@@ -1,0 +1,15 @@
+/* Planes de lectura (planes.js) */
+.lista-planes{display:grid;gap:14px}@media(min-width:700px){.lista-planes{grid-template-columns:1fr 1fr}}
+.lista-planes a{display:flex;flex-direction:column;padding:20px 22px;border:1px solid var(--linea);border-radius:18px;color:var(--tinta);text-decoration:none}.lista-planes a:hover{border-color:var(--tinta)}
+.lista-planes b{font-size:25px;font-weight:400;line-height:1.15;letter-spacing:-.01em}.lista-planes span{margin:8px 0 0;color:var(--suave);font-size:16.5px;line-height:1.4}.lista-planes small{font:14px var(--letra);color:var(--suave)}
+.barra-plan{height:6px;margin:16px 0 8px;border-radius:3px;background:var(--linea);overflow:hidden}.barra-plan i{display:block;height:100%;background:var(--vino);transition:width .3s}
+#vista.planes h2{font-size:30px;margin:44px 0 12px}#vista.planes h3{font:600 15px/1.4 var(--letra);margin:22px 0 2px;color:var(--suave)}#vista .cuenta{color:var(--suave);font-size:15px}
+.planes .hoy{margin:26px 0 16px;padding:22px 22px 14px;border:1px solid var(--tinta);border-radius:20px}#vista.planes .hoy h2{margin:0 0 8px}
+.planes .hoy ul,.dia ul{list-style:none;padding:0;margin:0}.hoy li,.dia li{display:flex;align-items:center;gap:8px;margin:0;border-bottom:1px solid var(--linea)}.hoy li:last-child{border:0}
+.hoy li a,.dia li a{flex:1;min-width:0;padding:11px 0;color:var(--tinta);text-decoration:none;font-size:19px;line-height:1.3}.hoy li a:hover,.dia li a:hover{color:var(--vino)}
+.planes input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;margin:10px;accent-color:var(--vino)}
+#vista.planes .toca h3{color:var(--vino)}.planes .fuerte{background:var(--tinta);color:var(--fondo)}.planes details{border-bottom:1px solid var(--linea);padding:6px 0}
+.pie-plan{margin-top:26px;padding:16px 20px;border:1px solid var(--linea);border-radius:16px;font-size:17px}#vista .pie-plan p{margin:0}#vista .pie-plan p+p{margin-top:8px}
+.calendario{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:210px;padding:26px 24px}.calendario i{display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px;font:500 15px var(--letra);color:var(--suave)}.calendario .ya{background:var(--caja);color:var(--tinta);text-decoration:line-through;text-decoration-color:var(--vino);text-decoration-thickness:2px}.calendario .toca{background:var(--vino);border-color:var(--vino);color:var(--fondo)}
+@media(min-width:700px){.calendario{height:270px;padding:38px 44px}}
+.seguir{flex-wrap:wrap}.seguir+.seguir{margin-top:0}

@@ -1,0 +1,24 @@
+/* Notas */
+mark[class]{color:inherit;padding:0;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.m-a{background:light-dark(#ffe58a,#6b5600)}.m-v{background:light-dark(#bfeccb,#1f5a35)}.m-z{background:light-dark(#c3e0fb,#1f4a74)}.m-r{background:light-dark(#fbcddb,#762f49)}
+.m-g{background:none;text-decoration:underline;text-decoration-color:var(--vino);text-decoration-thickness:2px;text-underline-offset:4px}.m-p{background:var(--linea)}
+mark[data-i]{cursor:pointer}mark.con-nota{border-bottom:2px dotted var(--vino)}
+.rv sup{cursor:pointer;position:relative;padding:0 2px}.rv sup::after{content:'';position:absolute;inset:-15px -9px}
+.barra-notas{position:fixed;z-index:8;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--linea);border-radius:24px;background:var(--fondo);box-shadow:0 10px 40px light-dark(#0003,#000);font:15px/1.4 var(--letra)}
+.barra-notas{z-index:9}.barra-notas .que{position:relative;padding:0 44px 10px 4px}.barra-notas p{margin:4px 0 0;max-height:7em;overflow-y:auto;white-space:pre-wrap}
+.barra-notas button{font-size:15px;padding:0 14px}
+.barra-notas .x{position:absolute;right:-4px;top:-8px;border:0;font-size:24px;padding:0;width:44px}
+.color{width:44px;padding:0!important;border-radius:50%}button.color[aria-pressed=true]{outline:2px solid var(--tinta);outline-offset:2px}button.color.m-a{background:light-dark(#ffe58a,#a68600)}button.color.m-v{background:light-dark(#bfeccb,#2f8a50)}button.color.m-z{background:light-dark(#c3e0fb,#2f70b0)}button.color.m-r{background:light-dark(#fbcddb,#b0486e)}
+.dialogo{width:min(520px,calc(100vw - 32px));padding:22px;border:1px solid var(--linea);border-radius:24px;background:var(--fondo);color:var(--tinta)}.dialogo::backdrop{background:#0008}
+.dialogo label{font-size:16px;font-weight:600}.dialogo blockquote{margin:8px 0 14px;color:var(--suave);font-size:17px;line-height:1.4}
+textarea{width:100%;padding:12px 16px;border:1px solid var(--suave);border-radius:16px;background:var(--fondo);color:var(--tinta);font:16px/1.5 var(--letra);resize:vertical}.dialogo .util{margin-top:14px}
+#vista .mias h2,.mias #vista h2,#vista.mias h2{font-size:30px;margin:38px 0 8px}
+.mia{padding:18px 0;border-bottom:1px solid var(--linea)}.mia .ref{font:600 15px var(--letra)}#vista .mia p{margin:8px 0 10px;line-height:1.55}#vista .mia .nota{padding-left:16px;border-left:1px solid var(--tinta);white-space:pre-wrap;overflow-wrap:anywhere}.mia button{font-size:14px;min-height:40px}
+.vacio{margin-top:30px}.vacio li{margin-bottom:10px}.copia{margin-top:60px;padding-top:4px;border-top:1px solid var(--tinta)}
+progress{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:3px;overflow:hidden;background:var(--linea)}progress::-webkit-progress-bar{background:var(--linea)}progress::-webkit-progress-value{background:var(--vino)}progress::-moz-progress-bar{background:var(--vino)}
+
+
+/* Instalar y leer sin internet */
+#vista.sinred h2{font-size:30px;margin:38px 0 10px}#vista.sinred h3{margin:22px 0 6px;font-size:21px;font-weight:600}.instalar ol{margin:0;padding-left:24px}
+.bajar{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--linea)}.bajar li{display:flex;align-items:center;gap:16px;margin:0;padding:16px 0;border-bottom:1px solid var(--linea)}.bajar div{flex:1;min-width:0}
+.bajar b{display:block;font-weight:400;font-size:21px;line-height:1.25}.bajar span{color:var(--suave);font:15px var(--letra)}.bajar progress{margin-top:8px}.bajar button{flex:none}

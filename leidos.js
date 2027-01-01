@@ -17,10 +17,15 @@ const Leidos = (() => {
     poner();
     return el('div', {className: 'fin'}, b);
   }
-  return {leer, boton};
+  // Une los de una copia de seguridad con los que ya hay.
+  function sumar(mas) {
+    try { localStorage.setItem(CLAVE, JSON.stringify({...mas, ...leer()})); return true; } catch (e) { console.error(e); return false; }
+  }
+  return {leer, boton, sumar};
 })();
 
 function avisar(t) {
+  document.querySelector('.aviso-breve')?.remove();
   const a = el('div', {className: 'aviso-breve', textContent: t});
   a.setAttribute('role', 'status');
   document.body.append(a);

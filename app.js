@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=21ee47013c#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=21ee47013c`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=2d013c67bd#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=2d013c67bd`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -96,7 +96,7 @@ function panelImagen(m) {
   if (m.portada) traerModulo(m.id, m.portada).then(b => { i.onload = () => URL.revokeObjectURL(i.src); i.src = URL.createObjectURL(new Blob([b], {type: TIPOS[m.portada.split('.').pop()]})); d.append(i); }).catch(console.error);
   return d;
 }
-const DIBUJOS = {linea: panelLinea, mapa: panelMapa, curiosidades: panelLetras};
+const DIBUJOS = {planes: () => Planes.panel(), linea: panelLinea, mapa: panelMapa, curiosidades: panelLetras};
 
 const ultimo = {
   leer() { try { return localStorage.getItem('ultimo'); } catch { return null; } },
@@ -140,7 +140,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=21ee47013c`, alt: nombre}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=2d013c67bd`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -149,7 +149,7 @@ function escenario() {
 
 function verInicio() {
   document.title = 'Estudios bíblicos: la Biblia, capítulo a capítulo';
-  const buscar = el('input', {type: 'search', id: 'buscar', placeholder: 'Rut 1, esperanza, pacto…', autocomplete: 'off'});
+  const buscar = el('input', {type: 'search', id: 'buscar', placeholder: 'Juan 3:16, esperanza, David…', autocomplete: 'off'});
   const res = el('div', {className: 'hallado'});
   const total = libros().reduce((s, l) => s + l.caps.length, 0);
   const [escena, pie] = escenario();
@@ -157,28 +157,17 @@ function verInicio() {
     onclick: () => $('grupo' + i).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})})));
   saltos.setAttribute('aria-label', 'Ir a un grupo de libros');
   const todo = el('div', {className: 'todo'},
-    el('nav', {className: 'paneles'}, ...[...modulos, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
+    el('nav', {className: 'paneles'}, ...[...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Los Evangelios en 30 días, la Biblia en un año y otros, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
     traducidos(), saltos, ...indice.map(grupo),
     el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '. ',
       el('a', {href: 'leer/', textContent: 'Lista de todos los capítulos'}), '.'));
-  buscar.oninput = () => {
-    const q = sinTildes(buscar.value).split(/\s+/).filter(Boolean);
-    todo.hidden = escena.hidden = pie.hidden = q.length > 0;
-    res.replaceChildren();
-    if (!q.length) return;
-    const hay = libros().flatMap(l => l.caps.map(c => [l, c])).filter(([, c]) => {
-      const palabras = sinTildes(c.slice(2, 5).join(' ')).split(/[^\p{L}\p{N}]+/u);
-      return q.every(x => palabras.some(p => /^\d+$/.test(x) ? p === x : p.startsWith(x)));
-    });
-    res.append(el('p', {className: 'ui', textContent: hay.length > 60 ? `${hay.length} capítulos. Se muestran 60.` : hay.length === 1 ? '1 capítulo' : `${hay.length} capítulos`}),
-      listaCaps(hay.slice(0, 60)));
-  };
+  Buscar.montar(buscar, res, hay => { todo.hidden = escena.hidden = pie.hidden = hay; });
   // Con ratón, los personajes se mueven un poco respecto al fondo.
   const portada = el('section', {className: 'hero'}, el('div', {className: 'dice'}, el('h1', {textContent: 'La Biblia, capítulo a capítulo'}),
     el('p', {textContent: `${numerar(total)} estudios para leer aquí o descargar en PDF. Escritos con inteligencia artificial y sin revisión de especialistas.`}),
-    el('label', {htmlFor: 'buscar', textContent: 'Buscar por capítulo o tema'}), buscar, seguir()), escena, pie);
+    el('label', {htmlFor: 'buscar', textContent: 'Buscar una palabra, un versículo o un personaje'}), buscar, el('div', {}, seguir()), el('div', {}, Planes.seguir())), escena, pie);
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
   vista.replaceChildren(portada, res, todo);
@@ -314,7 +303,7 @@ async function verCapitulo(l, c) {
   catch (e) {
     if (mio !== turno) return;
     console.error(e);
-    vista.replaceChildren(el('p', {textContent: 'No se pudo abrir el capítulo. Revisa la conexión, o recarga la página si los estudios se acaban de actualizar.'}),
+    vista.replaceChildren(el('p', {textContent: navigator.onLine ? 'No se pudo abrir el capítulo. Revisa la conexión, o recarga la página si los estudios se acaban de actualizar.' : 'No hay internet y este capítulo no está guardado. Sin conexión se abren los que ya leíste y los que descargaste.'}),
       el('button', {type: 'button', textContent: 'Reintentar', onclick: () => verCapitulo(l, c)}));
     return;
   }
@@ -337,9 +326,11 @@ async function verCapitulo(l, c) {
   }
   vista.replaceChildren(pasos(l, c), art, pasos(l, c));
   const aqui = `${l.id}-${c[0]}`;
-  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)));
-  art.after(Leidos.boton(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
+  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), Notas.favorito(aqui), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)));
+  art.after(Leidos.boton(aqui), Planes.pie(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
+  Notas.montar(art, aqui, c[2]);
   ultimo.poner(`${l.id}-${c[0]}`);
+  Buscar.alAbrir(art, aqui);
   avanzar();
 }
 
@@ -391,8 +382,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=21ee47013c`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=21ee47013c`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=2d013c67bd`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=2d013c67bd`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -407,13 +398,18 @@ async function verModulo(id, sub) {
 function ruta() {
   if (!indice) return;
   turno++;
-  document.querySelectorAll('#menu a').forEach(a => a.toggleAttribute('aria-current', !!a.hash && location.hash.startsWith(a.hash)));
+  document.querySelectorAll('#menu a,#atajos a').forEach(a => a.toggleAttribute('aria-current', !!a.hash && location.hash.startsWith(a.hash)));
   const mm = /^#([a-z]+)(?:-([a-z0-9_-]+))?$/.exec(location.hash);
   cerrarModulo();
+  Notas.cerrar();
   if (mm && modulos.some(m => m.id === mm[1])) { Voz.parar(); scrollTo(0, 0); return verModulo(mm[1], mm[2] || ''); }
   Voz.parar();
   scrollTo(0, 0);
+  if (/^#buscar(=|$)/.test(location.hash)) return Buscar.ver();
+  if (mm && mm[1] === 'planes') return Planes.ver(mm[2]);
   if (mm && mm[1] === 'curiosidades') return verCuriosidades();
+  if (mm && mm[1] === 'notas') return Notas.ver();
+  if (mm && mm[1] === 'instalar') return SinRed.ver();
   if (mm && mm[1] === 'sugerencias') return verSugerencias(mm[2] || '');
   if (mm && mm[1] === 'acerca') return verAcerca();
   const m = /^#([a-z0-9_]+)(?:-(\d+))?$/.exec(location.hash);
@@ -443,8 +439,12 @@ async function empezar() {
       el('button', {type: 'button', textContent: 'Reintentar', onclick: empezar})));
     return;
   }
-  const entradas = [['#', 'Libros', 'solo-menu'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#curiosidades', 'Curiosidades'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
-  $('menu').replaceChildren(...entradas.map(([h, t, c = '']) => el('a', {href: h, textContent: t, className: c})));
+  // En pantallas anchas, las primeras van también a la vista (#atajos); el resto, solo en el menú.
+  const atajos = [['#buscar', 'Buscar'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#planes', 'Planes de lectura'], ['#notas', 'Mis notas']];
+  const entradas = [['#', 'Libros'], ...atajos, ['#curiosidades', 'Curiosidades'], ['#instalar', 'Instalar y leer sin internet'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
+  const enlaces = x => x.map(([href, textContent]) => el('a', {href, textContent}));
+  $('atajos').replaceChildren(...enlaces(atajos));
+  $('menu').replaceChildren(...enlaces(entradas));
   ruta();
 }
 const menu = abierto => { document.body.classList.toggle('menu-abierto', abierto); $('abrir-menu').setAttribute('aria-expanded', abierto); };
