@@ -1,7 +1,7 @@
 'use strict';
 // Lo que permite abrir la página sin internet.
 // CODIGO guarda el código de esta versión. GUARDADO, lo que se ha leído o descargado, sin la parte ?v= de la dirección.
-const CODIGO = 'codigo-946572f652', GUARDADO = 'guardado', ESPERA = 4000;
+const CODIGO = 'codigo-2d334cd18f', GUARDADO = 'guardado', ESPERA = 4000;
 const FIJOS = ['./', 'app.webmanifest', 'iconos/icono.svg', 'iconos/icono-192.png', 'datos/indice.gz',
   ...['newsreader-latin-opsz-normal', 'newsreader-latin-wght-italic', 'inter-latin-wght-normal'].map(f => `letras/${f}.woff2`)];
 const limpia = u => { const x = new URL(u); x.search = x.hash = ''; return x.href; };
@@ -23,7 +23,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 // Con internet, siempre lo último. Sin internet, o si tarda y ya está guardado, lo guardado.
 async function responder(e, clave) {
   const c = await caches.open(GUARDADO);
-  const red = fetch(e.request).then(r => {
+  const red = (e.request.mode === 'navigate' ? fetch(clave, {cache: 'no-cache'}) : fetch(e.request)).then(r => {
     if (r.status === 200) { const copia = r.clone(); e.waitUntil(c.put(clave, copia).catch(() => {})); }
     return r;
   });

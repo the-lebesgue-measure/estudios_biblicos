@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=946572f652#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=946572f652`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=2d334cd18f#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=2d334cd18f`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -143,7 +143,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=946572f652`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=2d334cd18f`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -386,8 +386,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=946572f652`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=946572f652`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=2d334cd18f`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=2d334cd18f`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -448,7 +448,7 @@ async function empezar() {
   const entradas = [['#', 'Libros'], ...atajos, ['#curiosidades', 'Curiosidades'], ['#instalar', 'Instalar y leer sin internet'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
   const enlaces = x => x.map(([href, textContent]) => el('a', {href, textContent}));
   $('atajos').replaceChildren(...enlaces(atajos));
-  $('menu').replaceChildren(...enlaces(entradas));
+  $('menu').replaceChildren(...enlaces(entradas), ...SinRed.enMenu());
   ruta();
 }
 const menu = abierto => { document.body.classList.toggle('menu-abierto', abierto); $('abrir-menu').setAttribute('aria-expanded', abierto); };

@@ -25,9 +25,9 @@ const SinRed = (() => {
   const apuntar = async h => (await caches.open(GUARDADO)).put(FICHA, new Response(JSON.stringify(h)));
   const faltan = (archivos, h) => archivos.filter(([r, , x]) => h[r] !== x);
 
-  async function bajar(id, partes, progreso) {
+  async function bajar(id, partes, progreso, solo) {
     const corte = bajando = {id, c: new AbortController()}, h = await hecho(), c = await caches.open(GUARDADO);
-    const cola = faltan(id === 'general' ? partes.general : [...partes.general, ...partes[id]], h), total = cola.reduce((s, x) => s + x[1], 0);
+    const cola = faltan(id === 'general' ? partes.general : [...partes.general, ...partes[id]].filter(solo || (() => true)), h), total = cola.reduce((s, x) => s + x[1], 0);
     let van = 0, fallo = null;
     navigator.storage?.persist?.();
     await Promise.all([1, 2, 3, 4, 5, 6].map(async () => {
@@ -52,6 +52,55 @@ const SinRed = (() => {
     await apuntar(h);
   }
 
+  // ---------- Actualizar la aplicación instalada. Solo cambia lo guardado de la página: notas, leídos y planes están en localStorage y no se tocan.
+  const MIA = '2d334cd18f', BOTON = 'Actualizar la aplicación', pausa = ms => new Promise(ok => setTimeout(ok, ms));
+  let estado = '', hayNueva = false, mirado = 0;
+  const rotulo = () => estado || (hayNueva ? 'Hay una versión nueva: actualizar' : BOTON);
+  const decir = t => { estado = t; document.querySelectorAll('.actualizar').forEach(b => { b.textContent = rotulo(); b.classList.toggle('fuerte', hayNueva); }); };
+  // ?h= evita lo guardado y pregunta siempre al servidor.
+  const pedir = async u => { const r = await fetch(`${u}?h=${Date.now()}`, {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); return r; };
+  const ultima = async () => /app\.js\?v=(\w+)/.exec(await (await pedir('./')).text())?.[1] || MIA;
+  async function cambiarCodigo() {
+    const reg = await navigator.serviceWorker.getRegistration();
+    await reg?.update();
+    const w = reg?.installing || reg?.waiting;
+    if (w) await Promise.race([pausa(20000), new Promise(ok => { const ver = () => ['activated', 'redundant'].includes(w.state) && ok(); w.addEventListener('statechange', ver); ver(); })]);
+  }
+  async function actualizar() {
+    if (estado) return;
+    decir('Buscando la última versión…');
+    try {
+      const nueva = await ultima(), partes = JSON.parse(await new Response((await pedir('datos/sinred.gz')).body.pipeThrough(new DecompressionStream('gzip'))).text());
+      while (bajando) { bajando.c.abort(); await pausa(50); }
+      // Se pone al día solo lo que ya se había descargado.
+      const h = await hecho(), grupos = ['general', ...Object.keys(TITULOS).filter(id => partes[id].some(x => h[x[0]]))];
+      // Si el grupo estaba entero, entran también sus archivos nuevos. Si se paró a medias, no se baja el resto.
+      const casi = id => partes[id].filter(x => h[x[0]]).length > .9 * partes[id].length || id === 'general';
+      for (const [i, id] of grupos.entries()) await bajar(id, partes, p => decir(`Actualizando… ${Math.floor(100 * (i + p) / grupos.length)} %`), casi(id) ? null : x => h[x[0]] || partes.general.includes(x));
+      if (nueva === MIA) { hayNueva = false; decir(''); return avisar('Ya tienes la última versión.'); }
+      decir('Actualizando…');
+      await cambiarCodigo();
+      try { sessionStorage.setItem('actualizada', 1); } catch {}
+      location.reload();
+    } catch (e) {
+      console.error(e);
+      decir('');
+      avisar(e.name === 'QuotaExceededError' ? 'No queda espacio en el dispositivo.' : navigator.onLine ? 'No se pudo actualizar. Inténtalo de nuevo.' : 'Para actualizar hace falta internet.');
+    }
+  }
+  const botonActualizar = (clase = '') => el('button', {type: 'button', className: `actualizar ${clase}${hayNueva ? ' fuerte' : ''}`, textContent: rotulo(), onclick: actualizar});
+  // Al volver a la aplicación, mira si hay algo nuevo, como mucho cada diez minutos.
+  async function mirar() {
+    if (!puede || !instalada() || document.hidden || hayNueva || Date.now() - mirado < 6e5) return;
+    mirado = Date.now();
+    try { if (await ultima() !== MIA) { hayNueva = true; decir(estado); } } catch {}
+  }
+  document.addEventListener('visibilitychange', mirar);
+  addEventListener('load', () => {
+    mirar();
+    try { if (sessionStorage.getItem('actualizada')) { sessionStorage.removeItem('actualizada'); avisar('Ya tienes la última versión. Tus notas siguen aquí.'); } } catch {}
+  });
+
   function instalar() {
     const caja = el('section', {className: 'instalar'}), pinta = () => {
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -59,7 +108,7 @@ const SinRed = (() => {
       const android = pasos('En Android, con Chrome', 'Abre el menú de los tres puntos, arriba a la derecha.', 'Toca «Añadir a pantalla de inicio» o «Instalar aplicación».', 'Confirma con «Instalar».');
       const iphone = [...pasos('En iPhone o iPad, con Safari', 'Toca el botón de compartir, el cuadrado con una flecha.', 'Baja y toca «Añadir a pantalla de inicio».', 'Confirma con «Añadir».'),
         el('p', {className: 'menor', textContent: 'En el iPhone, la aplicación empieza sin las notas que tengas en Safari. Para llevarlas, descarga una copia en Mis notas y añádela desde la aplicación.'})];
-      caja.replaceChildren(el('h2', {textContent: 'Instalar'}), ...instalada() ? [el('p', {textContent: 'Ya la tienes instalada en este dispositivo.'})] : [
+      caja.replaceChildren(el('h2', {textContent: 'Instalar'}), ...instalada() ? [el('p', {textContent: 'Ya la tienes instalada en este dispositivo. Al actualizar se pone al día también lo descargado. Tus notas, lo leído y tus planes no cambian.'}), botonActualizar()] : [
         el('p', {textContent: 'La página queda como una aplicación más, con su icono. Es gratis y no pasa por ninguna tienda.'}),
         ...invitacion ? [el('button', {type: 'button', className: 'fuerte', textContent: 'Instalar', onclick: async () => { const i = invitacion; invitacion = null; await i.prompt(); pinta(); }})]
           : ios ? iphone : [...android, ...iphone]]);
@@ -115,6 +164,7 @@ const SinRed = (() => {
   }
   // Para la portada: abre la instalación del navegador o, si no la ofrece, los pasos. No sale si ya está instalada.
   function boton() {
+    if (puede && instalada()) return botonActualizar('en-portada');
     return el('a', {className: 'boton poner-app', href: '#instalar', textContent: 'Instalar como aplicación', hidden: instalada() || consta(), onclick: e => {
       if (!invitacion) return;
       e.preventDefault();
@@ -123,5 +173,6 @@ const SinRed = (() => {
       i.prompt();
     }});
   }
-  return {ver, boton};
+  const enMenu = () => puede && instalada() ? [botonActualizar()] : [];
+  return {ver, boton, enMenu};
 })();
