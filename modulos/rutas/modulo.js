@@ -77,7 +77,7 @@ export async function montar(raiz, ctx) {
     el('details', {className: 'leyenda'}, el('summary', {textContent: 'Cómo leer las paradas'}),
       el('p', {textContent: 'Van en el orden aproximado en que se escribieron, por épocas. Dentro de cada época se sigue el orden de la Biblia o el que ayuda a entender. Muchas fechas se discuten.'}),
       el('p', {textContent: 'Las etiquetas acompañan a «Lo que se leyó después». Firme: se puede comprobar. Probable: hay buenos indicios, pero cabe otra explicación. Discutida: los especialistas no coinciden.'}),
-      el('p', {textContent: 'Las citas de la Biblia son de la Reina-Valera de 1909, con su ortografía. Los textos están escritos con Claude (IA) a partir de los estudios, sin revisión académica. Los dibujos también están hechos con IA.'})),
+      el('p', {textContent: 'Las citas de la Biblia son de la Reina-Valera 1909 con ortografía actualizada. Los textos están escritos con Claude (IA) a partir de los estudios, sin revisión académica. Los dibujos también están hechos con IA.'})),
     lista,
     el('nav', {className: 'mas', ariaLabel: 'Otras rutas'}, el('h2', {textContent: 'Otras rutas'}),
       el('div', {className: 'rejilla'}, ...[1, 2, 3].map(k => tarjeta(rutas[(otras + k) % rutas.length]))))));

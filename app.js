@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=6cf561c769#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=6cf561c769`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=13500f66ba#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=13500f66ba`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -259,8 +259,8 @@ function verAcerca() {
 <p>Las etiquetas dicen cuánto se sostiene cada dato: <span class="k f">Firme</span> <span class="k p">Probable</span> <span class="k d">Discutida</span>. Los datos con <span class="k v">Por comprobar</span> todavía no se han contrastado con una fuente.</p>
 <p>¿Has visto un fallo? <a href="#sugerencias">Escríbelo en Sugerencias</a>.</p>
 <h2>Textos y datos</h2>
-<ul><li>Reina-Valera 1909, de dominio público. Se está pasando a la ortografía actual, libro por libro.</li>
-<li>Libros de la Biblia católica: Biblia Platense, de Juan Straubinger (1883-1956). Es libre donde la protección dura 70 años desde la muerte del autor, como en Argentina; en otros países, como Estados Unidos, puede no serlo.</li>
+<ul><li>Reina-Valera 1909 con ortografía actualizada, de dominio público. Las palabras son las mismas; solo cambia cómo se escriben.</li>
+<li>Libros de la Biblia católica: Biblia Platense, de Juan Straubinger (1883-1956). Es de dominio público en Costa Rica desde el 1 de enero de 2027, al pasar los 70 años que fija la ${a('https://www.wipo.int/wipolex/es/text/416690', 'Ley 6683')} (artículos 58 y 65). En otros países, como Estados Unidos, puede no serlo.</li>
 <li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
 <li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
 <li>Capítulos donde aparece cada personaje: ${a('https://github.com/STEPBible/STEPBible-Data', 'STEPBible')}, CC BY 4.0, con ajustes propios.</li>
@@ -370,8 +370,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=6cf561c769`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=6cf561c769`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=13500f66ba`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=13500f66ba`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
