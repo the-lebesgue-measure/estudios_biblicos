@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=2d013c67bd#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=2d013c67bd`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=96808dbe7d#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=96808dbe7d`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -140,7 +140,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=2d013c67bd`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=96808dbe7d`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -265,7 +265,7 @@ function verAcerca() {
 <p class="entrada">Estudios personales de Anthonny Flores Rojas, redactados con inteligencia artificial.</p>
 <h2>Léelos con cuidado</h2>
 <p>Los textos los ha escrito Claude, una inteligencia artificial, a partir de las fuentes que cada capítulo cita al final. <b>Ningún especialista ha revisado los estudios ni las traducciones del hebreo, el arameo, el griego y el ge'ez.</b> Puede haber errores.</p>
-<p>Las etiquetas dicen cuánto se sostiene cada dato: <span class="k f">Firme</span> <span class="k p">Probable</span> <span class="k d">Discutida</span>. Los datos con <span class="k v">Por comprobar</span> todavía no se han contrastado con una fuente.</p>
+<p>Las etiquetas dicen cuánto se sostiene cada dato: <span class="k f">Firme</span> <span class="k p">Probable</span> <span class="k d">Discutida</span>.</p>
 <p>¿Has visto un fallo? <a href="#sugerencias">Escríbelo en Sugerencias</a>.</p>
 <h2>Textos y datos</h2>
 <ul><li>Reina-Valera 1909 con ortografía actualizada, de dominio público. Las palabras son las mismas; solo cambia cómo se escriben.</li>
@@ -382,8 +382,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=2d013c67bd`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=2d013c67bd`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=96808dbe7d`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=96808dbe7d`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
