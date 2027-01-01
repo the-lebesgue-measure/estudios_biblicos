@@ -149,12 +149,12 @@ body .mod-linea .era[aria-pressed=true]{color:var(--tinta)}
 #app>header{gap:16px}#menu{align-items:center}
 .solo-menu{display:none}
 #menu a{white-space:nowrap}
-@media(max-width:1239px){
+@media(max-width:1359px){
 #menu{display:none;position:absolute;top:100%;right:0;width:min(100vw,360px);flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 20px;background:var(--fondo);border:1px solid var(--linea);border-width:1px 0 1px 1px;border-radius:0 0 0 20px;max-height:calc(100dvh - 60px);overflow-y:auto}
 .menu-abierto #menu{display:flex}.solo-menu{display:block}
 #menu a{padding:5px 0;border-bottom:1px solid var(--linea);color:var(--tinta);font:22px/44px var(--titulo)}
 #menu button{margin-top:16px;align-self:flex-start}.acciones{margin-left:auto}}
-@media(min-width:1240px){#menu{gap:22px}#menu a{font-size:14.5px}#abrir-menu{display:none}.acciones{order:3}#menu button{margin-left:4px}}
+@media(min-width:1360px){#menu{gap:22px}#menu a{font-size:14.5px}#abrir-menu{display:none}.acciones{order:3}#menu button{margin-left:4px}}
 @media(max-width:480px){#menu{width:100vw;border-width:0 0 1px;border-radius:0}}
 
 /* Piezas comunes */

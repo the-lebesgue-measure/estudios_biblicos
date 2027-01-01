@@ -1,0 +1,95 @@
+.mod-pueblos{--gris:color-mix(in srgb,var(--tinta) 64%,var(--fondo));color:var(--tinta);background:var(--fondo);font-family:var(--letra);font-size:16px;line-height:1.5}
+.mod-pueblos *{box-sizing:border-box}
+.mod-pueblos [hidden]{display:none!important}
+.mod-pueblos :is(h1,h2,h3,p,ol,ul,blockquote){margin:0;padding:0}
+.mod-pueblos ul{list-style:none}
+.mod-pueblos :is(h1,h2){font-family:var(--titulo);font-weight:400;line-height:1.12;text-wrap:balance}
+.mod-pueblos button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mod-pueblos a{color:inherit}
+.mod-pueblos :focus-visible{outline:2px solid var(--vino);outline-offset:2px}
+.mod-pueblos .pb-nota{color:var(--gris);font-size:14px}
+.mod-pueblos .pb-error{padding:40px 20px}
+
+/* portada */
+.mod-pueblos .pb-portada{max-width:1120px;margin:0 auto;padding:36px 20px 64px}
+.mod-pueblos .pb-portada h1{font-size:clamp(36px,8vw,60px)}
+.mod-pueblos .pb-entrada{color:var(--gris);max-width:60ch;margin-top:10px}
+.mod-pueblos .pb-rejilla{display:grid;gap:26px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin-top:30px}
+.mod-pueblos .pb-tarjeta{display:block;text-decoration:none}
+.mod-pueblos .pb-mini{display:block;width:100%;height:190px;border:1px solid var(--linea);border-radius:18px;background:var(--fondo)}
+.mod-pueblos .pb-tarjeta h2{font-size:24px;margin-top:12px}
+.mod-pueblos .pb-datos{color:var(--gris);font-size:14px;margin-top:3px}
+@media (hover:hover){.mod-pueblos .pb-tarjeta:hover h2{color:var(--vino)}}
+.mod-pueblos .pb-busqueda{margin-top:56px}
+.mod-pueblos .pb-busqueda h2{font-size:34px}
+.mod-pueblos .pb-busqueda label{display:block;color:var(--gris);margin-top:8px}
+.mod-pueblos .pb-busqueda input{font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--gris);border-radius:22px;height:48px;padding:0 18px;width:100%;max-width:420px;margin:10px 0 16px}
+.mod-pueblos .pb-indice{columns:340px 2;column-gap:40px}
+.mod-pueblos .pb-indice li{break-inside:avoid;border-top:1px solid var(--linea);padding:12px 0 14px}
+.mod-pueblos .pb-indice h3{font-size:16px;font-weight:600}
+.mod-pueblos .pb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mod-pueblos .pb-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--linea)!important;border-radius:22px;font-size:14px;text-decoration:none}
+@media (hover:hover){.mod-pueblos .pb-chip:hover{border-color:var(--tinta)!important}}
+
+/* mapa */
+.mod-pueblos .pb-vista{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden}
+.mod-pueblos .pb-mapa{position:relative;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+.mod-pueblos .pb-lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.mod-pueblos .pb-arriba{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.mod-pueblos .pb-boton{pointer-events:auto;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--linea);border-radius:22px;background:var(--fondo);display:inline-flex;align-items:center;justify-content:center;font-size:14px;text-decoration:none;white-space:nowrap}
+.mod-pueblos .pb-vistas{display:flex}
+.mod-pueblos .pb-vistas .pb-boton:first-child{border-radius:22px 0 0 22px;border-right:0}
+.mod-pueblos .pb-vistas .pb-boton:last-child{border-radius:0 22px 22px 0}
+.mod-pueblos .pb-boton[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.mod-pueblos .pb-zoom{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.mod-pueblos .pb-zoom .pb-boton{padding:0;font-size:22px}
+.mod-pueblos .pb-punta{position:absolute;left:0;top:0;pointer-events:none;background:var(--tinta);color:var(--fondo);padding:5px 11px;border-radius:14px;font-size:14px;white-space:nowrap}
+
+.mod-pueblos .pb-panel{flex:0 0 50%;display:flex;flex-direction:column;min-height:0;min-width:0;border-top:1px solid var(--linea);background:var(--fondo)}
+.mod-pueblos .pb-tiempo{display:flex;align-items:center;gap:4px;padding:8px;border-bottom:1px solid var(--linea)}
+.mod-pueblos .pb-flecha{padding:0;flex:none}
+.mod-pueblos .pb-flecha svg{width:20px;height:20px}
+.mod-pueblos .pb-flecha:disabled{opacity:.3;cursor:default}
+.mod-pueblos .pb-tira{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;position:relative;overscroll-behavior-x:contain}
+.mod-pueblos .pb-tira::-webkit-scrollbar{display:none}
+.mod-pueblos .pb-epoca{flex:none;min-height:44px;padding:0 13px;font-size:15px;color:var(--gris);white-space:nowrap}
+.mod-pueblos .pb-epoca[aria-current]{color:var(--tinta);font-weight:600;box-shadow:inset 0 -3px var(--vino)}
+.mod-pueblos .pb-texto{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 20px 28px}
+.mod-pueblos .pb-num{font-size:15px;color:var(--gris)}
+.mod-pueblos .pb-panel h1{font-size:31px;margin-top:2px;outline:0}
+.mod-pueblos .pb-cuerpo{font-family:var(--titulo);font-size:19px;line-height:1.5;margin-top:12px;max-width:62ch}
+.mod-pueblos .pb-aviso{font-size:15px;border:1px solid var(--linea);border-radius:16px;padding:9px 14px;margin-bottom:14px}
+.mod-pueblos .pb-volver{min-height:44px;color:var(--gris);font-size:15px;padding:0;margin-top:-8px;text-align:left}
+.mod-pueblos .pb-fam{display:flex;align-items:center;gap:9px;color:var(--gris);font-size:15px;margin-top:6px}
+.mod-pueblos .pb-color{flex:none;width:16px;height:16px;border-radius:5px;background:color-mix(in srgb,var(--c) 55%,transparent);border:2px solid var(--c)}
+.mod-pueblos blockquote{margin-top:16px;max-width:62ch}
+.mod-pueblos blockquote p{font-family:var(--titulo);font-style:italic;font-size:18px;line-height:1.5}
+.mod-pueblos blockquote p::before{content:"«"}
+.mod-pueblos blockquote p::after{content:"»"}
+.mod-pueblos blockquote footer{color:var(--gris);font-size:15px;margin-top:2px}
+.mod-pueblos blockquote a,.mod-pueblos .pb-refs a{color:var(--vino);display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.mod-pueblos .pb-refs{display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}
+.mod-pueblos .pb-refs span{display:inline-flex;align-items:center;min-height:44px}
+.mod-pueblos .pb-bloque{border-top:1px solid var(--linea);margin-top:18px;padding-top:14px;font-size:15px;max-width:62ch}
+.mod-pueblos .pb-bloque>p{margin-top:6px}
+.mod-pueblos .pb-bloque h2{font-size:22px}
+.mod-pueblos .pb-familia{margin-top:12px}
+.mod-pueblos .pb-familia h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600}
+.mod-pueblos .pb-familia ul{display:flex;flex-wrap:wrap;gap:0 20px;padding-left:25px}
+.mod-pueblos .pb-familia button{min-height:44px;padding:0;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:5px;text-align:left}
+.mod-pueblos .pb-leyenda{display:grid;gap:9px;margin-top:10px}
+.mod-pueblos .pb-leyenda div{display:flex;gap:12px;align-items:center}
+.mod-pueblos .pb-leyenda svg{width:38px;height:18px;flex:none}
+.mod-pueblos .pb-fuentes{margin-top:8px;font-size:14px}
+.mod-pueblos .pb-fuentes li{margin-top:8px;overflow-wrap:anywhere}
+
+@media (min-width:860px){
+ .mod-pueblos .pb-vista{flex-direction:row-reverse}
+ .mod-pueblos .pb-panel{flex:0 0 440px;border-top:0;border-right:1px solid var(--linea)}
+ .mod-pueblos .pb-texto{padding:24px 28px 32px}
+ .mod-pueblos .pb-panel h1{font-size:38px}
+}
+@media (max-height:520px) and (min-width:600px) and (max-width:859px){
+ .mod-pueblos .pb-vista{flex-direction:row-reverse}
+ .mod-pueblos .pb-panel{flex:0 0 46%;border-top:0;border-right:1px solid var(--linea)}
+}

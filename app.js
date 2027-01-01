@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=72b17c7a2b#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=72b17c7a2b`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=ab62e4291b#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=ab62e4291b`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -141,7 +141,7 @@ function escenario() {
     const [t, cap, f, d] = ESCENAS[escenaActual];
     escena.replaceChildren(fondo(f), figura(d));
     rotulo.href = '#' + cap; rotulo.textContent = t;
-    new Image().src = `arte/${ESCENAS[(escenaActual + 1) % ESCENAS.length][3]}.webp?v=72b17c7a2b`;
+    new Image().src = `arte/${ESCENAS[(escenaActual + 1) % ESCENAS.length][3]}.webp?v=ab62e4291b`;
   };
   const pasar = () => { escenaActual = (escenaActual + 1) % ESCENAS.length; poner(); };
   // Cambia sola hasta que alguien toca el botón o pone el ratón o el foco en el rótulo.
@@ -292,6 +292,7 @@ function verAcerca() {
 <li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
 <li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
 <li>Capítulos donde aparece cada personaje: ${a('https://github.com/STEPBible/STEPBible-Data', 'STEPBible')}, CC BY 4.0, con ajustes propios.</li>
+<li>Territorios de los grandes Estados en los mapas de pueblos: ${a('https://github.com/Seshat-Global-History-Databank/cliopatria', 'Cliopatria')}, de Seshat Global History Databank, CC BY 4.0, recortados y simplificados.</li>
 <li>Septuaginta de Swete: First1KGreek, ${a('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.</li>
 <li>Textos de Qumrán: transcripción de Martin G. Abegg, Jr., en ETCBC/dss, ${a('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')}, sin uso comercial.</li>
 <li>1 Enoc y Jubileos en ge'ez: Beta maṣāḥǝft, Universidad de Hamburgo, CC BY-SA 4.0.</li></ul>
@@ -398,8 +399,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=72b17c7a2b`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=72b17c7a2b`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=ab62e4291b`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=ab62e4291b`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
