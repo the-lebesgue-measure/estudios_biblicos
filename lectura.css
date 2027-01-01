@@ -1,0 +1,17 @@
+/* Botón e índice de los capítulos, y tamaño de letra (lectura.js) */
+.estudio>:not(.portada,.escena-cap){zoom:var(--zoom,1)}
+.donde{position:fixed;z-index:7;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:10px;max-width:min(calc(100vw - 48px),440px);background:var(--fondo);border-color:var(--tinta);box-shadow:0 6px 24px light-dark(#0002,#000);font-size:15px;transition:translate .25s ease-out,opacity .2s,background .2s,color .2s}
+.donde::before{content:'';flex:none;width:16px;height:10px;border:solid;border-width:2px 0;background:linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat}
+.donde span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donde.fuera{translate:-50% 80px;opacity:0;pointer-events:none}.con-voz .donde,body:has(.barra-notas) .donde{display:none}
+.hoja{position:fixed;inset:auto 0 0;width:min(100vw,560px);max-width:none;max-height:82dvh;margin:0 auto;padding:0 20px max(16px,env(safe-area-inset-bottom));border:1px solid var(--linea);border-bottom:0;border-radius:24px 24px 0 0;background:var(--fondo);color:var(--tinta);overflow-y:auto;overscroll-behavior:contain}
+.hoja::backdrop{background:#0008}
+.hoja .asa{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 0;background:var(--fondo);border-bottom:1px solid var(--linea)}.hoja .x{border:0;width:44px;padding:0;font-size:24px}
+.letra span{font:15px var(--letra);color:var(--suave);margin-right:6px}.letra button{width:48px;padding:0;font-family:var(--titulo)}
+.hoja ol{list-style:none;margin:0;padding:0}.hoja li{margin:0;border-bottom:1px solid var(--linea)}
+.hoja li button{width:100%;min-height:48px;padding:9px 0;border:0;border-radius:0;text-align:left;font:19px/1.25 var(--titulo)}.hoja li [aria-current]{color:var(--vino)}
+.hoja .arriba{margin-top:16px;font-size:15px}
+@media(hover:hover){.hoja li button:hover{background:none;color:var(--vino);text-decoration:underline}}
+/* Cuánto se ha leído de un libro */
+.hecho-libro{height:4px;width:min(100%,150px);margin-top:12px;border-radius:2px;background:var(--linea);overflow:hidden}.hecho-libro i{display:block;height:100%;background:var(--vino);transform-origin:0 50%}
+.numeros .aqui{border:2px solid var(--vino)}.ancho>.seguir{margin:-10px 0 14px}

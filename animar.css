@@ -1,0 +1,17 @@
+/* Animaciones pequeñas (animar.js). estilo.css las apaga todas con «reducir movimiento». */
+@keyframes llega{from{opacity:0;translate:0 18px}}
+@keyframes baja{from{opacity:0;translate:0 -10px}}
+@keyframes sube{from{translate:0 60%;opacity:0}}
+@keyframes llena{from{scale:0 1}}
+@media(prefers-reduced-motion:no-preference){
+.gente img{animation:none}.gente a{animation:llega .5s ease-out backwards}.gente .n1{animation-delay:.12s}.gente .n2{animation-delay:.24s}.gente .n3{animation-delay:.36s}
+.por-ver{opacity:0;translate:0 24px}.ya-visto{transition:opacity .5s ease-out,translate .5s ease-out,border-color .25s}
+.p-mapa.ya-visto path:not(.barra){animation:traza 1s calc(.2s + var(--i)*12ms) ease-out backwards}
+.tarjetas.otras .tarjeta{animation:llega .4s ease-out backwards}.tarjetas.otras .tarjeta:nth-child(2){animation-delay:.07s}.tarjetas.otras .tarjeta:nth-child(3){animation-delay:.14s}.tarjetas.otras .tarjeta:nth-child(4){animation-delay:.21s}
+.menu-abierto #menu{animation:baja .2s ease-out}.hoja[open]{animation:sube .25s ease-out}
+.hecho-libro i{animation:llena .8s .2s ease-out backwards}
+button,.boton{transition:background .2s,color .2s,border-color .2s,scale .15s}button:active,.boton:active{scale:.96}
+}
+.donde:active{scale:1}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media print{.por-ver{opacity:1;translate:none}}

@@ -222,4 +222,4 @@ select{min-height:44px;min-width:0;flex:0 1 150px;border:1px solid var(--linea);
 .acciones-cap{display:grid;grid-template-columns:1fr 1fr}.acciones-cap>*{justify-content:center;padding:0 10px;font-size:15px}
 }
 .portada .acciones-cap{margin-top:20px}.acciones-cap .escuchar{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
-@media(max-width:350px){#inicio{font-size:16px}}
+@media(max-width:350px){#inicio{font-size:15px}}

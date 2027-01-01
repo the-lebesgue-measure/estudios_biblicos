@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=57650efdc1#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=57650efdc1`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=3a1bbbca7e#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=3a1bbbca7e`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -144,7 +144,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=57650efdc1`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=3a1bbbca7e`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -174,17 +174,18 @@ function verInicio() {
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
   vista.replaceChildren(portada, res, todo);
+  Animar.alBajar(todo, '.panel,.tarjeta,.traducidos');
 }
 
 function verLibro(l) {
   const leidos = Leidos.leer(), g = indice.find(x => x.libros.includes(l)), [f, p] = ARTE[l.id] || ARTE[g.titulo] || ['rollo'];
-  const ya = l.caps.filter(c => leidos[`${l.id}-${c[0]}`]).length;
+  const ya = l.caps.filter(c => leidos[`${l.id}-${c[0]}`]).length, voy = l.caps.find(c => `${l.id}-${c[0]}` === ultimo.leer());
   document.title = l.nombre;
   vista.className = 'libro';
   vista.replaceChildren(
     el('section', {className: 'cabecera c-' + f}, el('div', {className: 'dice'}, el('a', {href: '#libros-' + indice.indexOf(g), className: 'volver', textContent: '← ' + (CORTOS[g.titulo] ? g.titulo.split(':')[0] : 'Libros')}), el('h1', {textContent: l.nombre, className: /\p{L}{12}/u.test(l.nombre) ? 'larga' : ''}),
-      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')}), traducido(l, g)), el('div', {className: 'escena'}, fondo(f), Escenas.cabecera(l.id, p ? figura(p) : ''))),
-    el('div', {className: 'ancho'}, l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2] + (leidos[`${l.id}-${c[0]}`] ? ' (leído)' : ''), className: leidos[`${l.id}-${c[0]}`] ? 'ya' : '', textContent: c[0]}))) : '',
+      el('p', {textContent: (l.caps.length === 1 ? '1 capítulo' : `${l.caps.length} capítulos`) + (ya ? `, ${ya} ${ya === 1 ? 'leído' : 'leídos'}` : '')}), ya ? el('div', {className: 'hecho-libro'}, el('i', {style: `width:${100 * ya / l.caps.length}%`})) : '', traducido(l, g)), el('div', {className: 'escena'}, fondo(f), Escenas.cabecera(l.id, p ? figura(p) : ''))),
+    el('div', {className: 'ancho'}, voy ? seguir() : '', l.caps.length > 9 ? el('nav', {className: 'numeros', ariaLabel: 'Ir al capítulo'}, ...l.caps.map(c => el('a', {href: enlaceCap(l, c), title: c[2] + (leidos[`${l.id}-${c[0]}`] ? ' (leído)' : ''), className: (leidos[`${l.id}-${c[0]}`] ? 'ya' : '') + (c === voy ? ' aqui' : ''), textContent: c[0]}))) : '',
       listaCaps(l.caps.map(c => [l, c]))));
 }
 
@@ -337,6 +338,7 @@ async function verCapitulo(l, c) {
   Notas.montar(art, aqui, c[2]);
   portada?.after(Escenas.capitulo(l.id, c[0]));
   ultimo.poner(`${l.id}-${c[0]}`);
+  Lectura.montar(art);
   Buscar.alAbrir(art, aqui);
   avanzar();
 }
@@ -389,8 +391,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=57650efdc1`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=57650efdc1`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=3a1bbbca7e`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=3a1bbbca7e`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -478,7 +480,7 @@ function rotularTema() {
   const t = document.documentElement.dataset.tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
   document.querySelectorAll('.tema').forEach(b => { b.title = t; b.setAttribute('aria-label', t); });
 }
-document.querySelectorAll('.tema').forEach(b => { b.onclick = cambiarTema; });
+document.querySelectorAll('.tema').forEach(b => { b.onclick = () => Animar.tema(b); });
 addEventListener('tema', rotularTema);
 rotularTema();
 

@@ -2,7 +2,7 @@
 // Escenas dibujadas (arte/escenas/): rotan en la portada y en la cabecera de cada libro, y acompañan a su capítulo. La lista está en escenas_lista.js.
 const Escenas = (() => {
   const de = id => ESCENAS[id] || [];
-  const ruta = (id, e) => `arte/escenas/${id}-${e[0]}${e[3] || ''}.webp?v=57650efdc1`;
+  const ruta = (id, e) => `arte/escenas/${id}-${e[0]}${e[3] || ''}.webp?v=3a1bbbca7e`;
   const imagen = (id, e, props) => el('img', {src: ruta(id, e), alt: '', loading: 'lazy', decoding: 'async', onerror: ev => ev.target.closest('.escena-cap, .tarjeta, .mini')?.remove(), ...props});
   const mezclar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const vistos = {};  // cabecera que tocó la última vez, para no repetirla
@@ -42,7 +42,7 @@ const Escenas = (() => {
     const caja = el('div', {className: 'tarjetas'}), poner = () => caja.replaceChildren(...tarjetas(grupos));
     poner();
     if (!caja.children.length) return '';
-    return el('section', {className: 'escenas'}, el('div', {className: 'titular'}, el('h2', {textContent: 'Escenas'}), el('button', {type: 'button', textContent: 'Otras escenas', onclick: poner})), caja);
+    return el('section', {className: 'escenas'}, el('div', {className: 'titular'}, el('h2', {textContent: 'Escenas'}), el('button', {type: 'button', textContent: 'Otras escenas', onclick: () => { caja.classList.add('otras'); poner(); caja.scrollLeft = 0; }})), caja);
   }
   return {cabecera, mini, capitulo, portada};
 })();
