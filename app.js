@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=766ff7cb8a#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=766ff7cb8a`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=39e6ee64ea#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=39e6ee64ea`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -60,9 +60,9 @@ for (const [fondo, dibujo, ...ids] of [['sinai', 'abraham', 'genesis'], ['sinai'
   ['sinai', 'debora', 'jueces'], ['sinai', 'rut', 'rut'], ['sinai', 'goliat', '1samuel'], ['ciudad', 'david', '2samuel', '1cronicas', 'salmos'], ['ciudad', 'salomon', '1reyes', '2cronicas', 'proverbios', 'eclesiastes', 'cantares'],
   ['ciudad', 'eliseo', '2reyes'], ['ciudad', 'ester', 'ester'], ['sinai', 'job', 'job'], ['ciudad', 'isaias', 'isaias'], ['ciudad', 'jeremias', 'jeremias', 'lamentaciones'], ['sinai', 'oseas', 'oseas'],
   ['sinai', 'amos', 'amos'], ['ciudad', 'jonas', 'jonas'], ['ciudad', 'miqueas', 'miqueas'], ['ciudad', 'habacuc', 'habacuc'],
-  ['ciudad', 'esdras', 'esdras'], ['ciudad', 'nehemias', 'nehemias'], ['ciudad', 'daniel', 'daniel', 'daniel_griego'], ['ciudad', 'magos', 'mateo'], ['ciudad', 'tormenta', 'marcos'], ['ciudad', 'nacimiento', 'lucas'],
+  ['ciudad', 'esdras', 'esdras'], ['ciudad', 'nehemias', 'nehemias'], ['ciudad', 'daniel', 'daniel', 'daniel_griego'], ['ciudad', 'jesus', 'mateo'], ['ciudad', 'tormenta', 'marcos'], ['ciudad', 'nacimiento', 'lucas'],
   ['ciudad', 'samaritana', 'juan'], ['ciudad', 'pentecostes', 'hechos'], ['ciudad', 'evangelios', 'hebreos', 'santiago', '1pedro', '2pedro', '1juan', '2juan', '3juan', 'judas'], ['ciudad', 'patmos', 'apocalipsis']]) ids.forEach(l => { ARTE[l] = [fondo, dibujo]; });
-const ANCHOS = new Set(['abraham', 'jerico', 'debora', 'rut', 'job', 'isaias', 'jeremias', 'oseas', 'amos', 'jonas', 'miqueas', 'habacuc', 'goliat', 'esdras', 'nehemias', 'daniel', 'magos', 'tormenta', 'nacimiento', 'samaritana', 'pentecostes', 'carta', 'evangelios', 'patmos']);
+const ANCHOS = new Set(['abraham', 'jerico', 'debora', 'rut', 'job', 'isaias', 'jeremias', 'oseas', 'amos', 'jonas', 'miqueas', 'habacuc', 'goliat', 'esdras', 'nehemias', 'daniel', 'tormenta', 'nacimiento', 'samaritana', 'pentecostes', 'carta', 'evangelios', 'patmos']);
 const numerar = n => n.toLocaleString('es', {useGrouping: 'always'}).replace(/\./g, '\u202f');
 
 function panelMapa() {
@@ -81,7 +81,7 @@ function panelLinea() {
   const d = el('div', {className: 'franjas'});
   d.setAttribute('aria-hidden', 'true');
   ['#2f6f86', '#b5683a', '#b98b3c', '#5d8a4c', '#a8434d', '#4d72ad', '#5a4a86', '#b8666d', '#4f9a78', '#cf7350'].forEach(c => d.append(el('i', {style: 'background:' + c})));
-  d.append(...['noe', 'ester', 'david'].map(figura));
+  d.append(...['noe', 'ester', 'jesus'].map(figura));
   return d;
 }
 function panelLetras() {
@@ -130,30 +130,21 @@ function traducidos() {
     el('div', {}, a('/raw/main/antiguo_testamento/AntiguoTestamento.pdf', 'Antiguo Testamento (PDF, 23 MB)'), a('/raw/main/nuevo_testamento/NuevoTestamento.pdf', 'Nuevo Testamento (PDF, 8 MB)'), a('#libros', 'Libro por libro en GitHub')));
 }
 
-// Escenas de la portada: [título, capítulo, fondo, dibujos]. Cada visita empieza por una distinta.
-const ESCENAS = [['Adán y Eva', 'genesis-3', 'sinai', 'adan-eva'], ['Noé y el arca', 'genesis-6', 'sinai', 'noe'], ['Abraham y Sara', 'genesis-12', 'sinai', 'abraham'], ['Rebeca en el pozo', 'genesis-24', 'sinai', 'rebeca'],
-  ['Moisés', 'exodo-20', 'sinai', 'moises'], ['David y Goliat', '1samuel-17', 'sinai', 'goliat'], ['El rey David', '2samuel-5', 'ciudad', 'david'], ['Elías y el carro de fuego', '2reyes-2', 'sinai', 'carro'], ['Ester', 'ester-5', 'ciudad', 'ester'],
-  ['Los sabios de Oriente', 'mateo-2', 'ciudad', 'magos'], ['Jesús', 'juan-1', 'ciudad', 'jesus'], ['Pablo, camino de Damasco', 'hechos-9', 'ciudad', 'pablo']];
-let escenaActual = Math.floor(Math.random() * ESCENAS.length), relojEscena = 0;
+// Jesús en el centro y seis personajes a los lados; en el celular se ven los cuatro más cercanos. Cada uno lleva a su ficha.
+const GRUPOS = [[['abraham', 'Abraham'], ['moises', 'Moisés'], ['maria', 'María'], ['david', 'David'], ['ester', 'Ester'], ['pablo', 'Pablo']],
+  [['rut', 'Rut'], ['isaias', 'Isaías'], ['pedro', 'Pedro'], ['maria-magdalena', 'María Magdalena'], ['josue', 'Josué'], ['debora', 'Débora']],
+  [['jose', 'José'], ['daniel', 'Daniel'], ['marta', 'Marta'], ['juan-bautista', 'Juan el Bautista'], ['judit', 'Judit'], ['aaron', 'Aarón']]];
+let grupoActual = Math.floor(Math.random() * GRUPOS.length);
 function escenario() {
-  const escena = el('div', {className: 'escena'}), rotulo = el('a'), otro = el('button', {type: 'button', textContent: 'Otra escena'});
+  const gente = el('div', {className: 'gente'}), escena = el('div', {className: 'escena'}, fondo('ciudad'), gente);
   const poner = () => {
-    const [t, cap, f, d] = ESCENAS[escenaActual];
-    escena.replaceChildren(fondo(f), figura(d));
-    rotulo.href = '#' + cap; rotulo.textContent = t;
-    new Image().src = `arte/${ESCENAS[(escenaActual + 1) % ESCENAS.length][3]}.webp?v=766ff7cb8a`;
+    const g = GRUPOS[grupoActual];
+    gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=39e6ee64ea`, alt: nombre}))));
   };
-  const pasar = () => { escenaActual = (escenaActual + 1) % ESCENAS.length; poner(); };
-  // Cambia sola hasta que alguien toca el botón o pone el ratón o el foco en el rótulo.
-  const parar = () => clearInterval(relojEscena);
-  const pie = el('div', {className: 'rotulo'}, rotulo, otro);
-  parar();
-  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) relojEscena = setInterval(() => { if (!escena.isConnected) return parar(); if (!document.hidden && scrollY < innerHeight) pasar(); }, 8000);
-  otro.onclick = () => { parar(); pasar(); };
-  pie.onpointerenter = parar;
-  pie.addEventListener('focusin', parar);
+  const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
-  return [escena, pie];
+  return [escena, el('div', {className: 'rotulo'}, el('span', {textContent: 'Toca a alguien para leer su historia'}), otro)];
 }
 
 function verInicio() {
@@ -399,8 +390,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=766ff7cb8a`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=766ff7cb8a`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=39e6ee64ea`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=39e6ee64ea`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
