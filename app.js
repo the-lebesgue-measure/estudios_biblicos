@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=189a3cbd60#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=189a3cbd60`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=c6331af037#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=c6331af037`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -250,13 +250,14 @@ function verAcerca() {
 <li>Libros de la Biblia católica: Biblia Platense, de Juan Straubinger (1883-1956). Es libre donde la protección dura 70 años desde la muerte del autor, como en Argentina; en otros países, como Estados Unidos, puede no serlo.</li>
 <li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
 <li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
+<li>Capítulos donde aparece cada personaje: ${a('https://github.com/STEPBible/STEPBible-Data', 'STEPBible')}, CC BY 4.0, con ajustes propios.</li>
 <li>Septuaginta de Swete: First1KGreek, ${a('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.</li>
 <li>Textos de Qumrán: transcripción de Martin G. Abegg, Jr., en ETCBC/dss, ${a('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')}, sin uso comercial.</li>
 <li>1 Enoc y Jubileos en ge'ez: Beta maṣāḥǝft, Universidad de Hamburgo, CC BY-SA 4.0.</li></ul>
 <p>Cada capítulo lleva al final sus fuentes completas.</p>
 <h2>Dibujos, fotos y letra</h2>
 <ul><li>Los personajes están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
-<li>Cada foto de la línea del tiempo lleva al pie su autor y su licencia.</li>
+<li>Cada foto de la línea del tiempo y de los personajes lleva al pie su autor y su licencia.</li>
 <li>La idea del mapa de arcos viene del de Chris Harrison y Christoph Römhild.</li>
 <li>Letra: Newsreader e Inter, con licencia SIL Open Font License.</li></ul>`}));
 }
@@ -356,8 +357,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=189a3cbd60`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=189a3cbd60`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=c6331af037`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=c6331af037`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
