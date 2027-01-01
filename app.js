@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=44ed801255#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=44ed801255`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=8c7121caf1#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=8c7121caf1`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -144,7 +144,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=44ed801255`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=8c7121caf1`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -389,8 +389,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=44ed801255`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=44ed801255`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=8c7121caf1`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=8c7121caf1`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
