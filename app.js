@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=3a1bbbca7e#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=3a1bbbca7e`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=4bb5d63497#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=4bb5d63497`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -96,7 +96,7 @@ function panelImagen(m) {
   if (m.portada) traerModulo(m.id, m.portada).then(b => { i.onload = () => URL.revokeObjectURL(i.src); i.src = URL.createObjectURL(new Blob([b], {type: TIPOS[m.portada.split('.').pop()]})); d.append(i); }).catch(console.error);
   return d;
 }
-const DIBUJOS = {planes: () => Planes.panel(), linea: panelLinea, mapa: panelMapa, curiosidades: panelLetras};
+const DIBUJOS = {'palabra-at': () => Palabra.panel('at'), 'palabra-nt': () => Palabra.panel('nt'), planes: () => Planes.panel(), linea: panelLinea, mapa: panelMapa, curiosidades: panelLetras};
 
 const ultimo = {
   leer() { try { return localStorage.getItem('ultimo'); } catch { return null; } },
@@ -124,13 +124,6 @@ function traducido(l, g) {
   return t ? el('div', {className: 'util'}, el('a', {className: 'boton', href: '#palabra-' + l.id, textContent: 'Palabra por palabra'}),
     el('a', {className: 'boton', ariaLabel: 'PDF palabra por palabra', href: `${TRADUCIDOS}/raw/main/${t}/${l.nombre.normalize('NFD').replace(/[^a-z0-9]/gi, '')}.pdf`, textContent: 'PDF'})) : '';
 }
-function traducidos() {
-  const a = (h, t) => el('a', {className: 'boton', href: TRADUCIDOS + h, textContent: t});
-  return el('section', {className: 'traducidos'}, el('h2', {textContent: 'Traducción palabra por palabra'}),
-    el('p', {textContent: 'Los PDF de Anthonny con el texto en español, el texto original y la traducción de cada palabra.'}),
-    el('div', {}, el('a', {className: 'boton', href: '#palabra', textContent: 'Leer en la página'}), a('/raw/main/antiguo_testamento/AntiguoTestamento.pdf', 'Antiguo Testamento (PDF, 23 MB)'), a('/raw/main/nuevo_testamento/NuevoTestamento.pdf', 'Nuevo Testamento (PDF, 8 MB)'), a('#libros', 'Libro por libro en GitHub')));
-}
-
 // Jesús en el centro y seis personajes a los lados; en el celular se ven los cuatro más cercanos. Cada uno lleva a su ficha.
 const GRUPOS = [[['abraham', 'Abraham'], ['moises', 'Moisés'], ['maria', 'María'], ['david', 'David'], ['ester', 'Ester'], ['pablo', 'Pablo']],
   [['rut', 'Rut'], ['isaias', 'Isaías'], ['pedro', 'Pedro'], ['maria-magdalena', 'María Magdalena'], ['josue', 'Josué'], ['debora', 'Débora']],
@@ -144,7 +137,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=3a1bbbca7e`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=4bb5d63497`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -160,10 +153,10 @@ function verInicio() {
   const saltos = el('div', {className: 'saltos', role: 'group'}, ...indice.map((g, i) => el('button', {type: 'button', textContent: CORTOS[g.titulo] || g.titulo, onclick: () => irALibros(i, true)})));
   saltos.setAttribute('aria-label', 'Ir a un grupo de libros');
   const todo = el('div', {className: 'todo'},
-    el('nav', {className: 'paneles'}, ...[...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Veintitrés planes: desde una semana hasta la Biblia en un año, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
+    el('nav', {className: 'paneles'}, ...[...Palabra.TARJETAS, ...modulos, {id: 'planes', titulo: 'Planes de lectura', resumen: 'Veintitrés planes: desde una semana hasta la Biblia en un año, marcando lo leído.'}, {id: 'curiosidades', titulo: 'Curiosidades', resumen: 'Claves, juegos de letras e ideas raras, con lo que está en el texto y lo que no tiene base.'}].map(m =>
       el('a', {href: '#' + m.id, className: 'panel p-' + m.id}, (DIBUJOS[m.id] || panelImagen)(m),
         el('span', {className: 'pie'}, el('b', {textContent: m.titulo}), el('span', {textContent: m.resumen}))))),
-    Escenas.portada(indice), el('div', {className: 'biblioteca'}, saltos, ...indice.map(grupo)), traducidos(),
+    Escenas.portada(indice), el('div', {className: 'biblioteca'}, saltos, ...indice.map(grupo)),
     el('p', {className: 'advierte'}, 'Estudios escritos con inteligencia artificial. Ningún especialista ha revisado los textos ni las traducciones. ', el('a', {href: '#acerca', textContent: 'Cómo están hechos y con qué fuentes'}), '. ',
       el('a', {href: 'leer/', textContent: 'Lista de todos los capítulos'}), '.'));
   Buscar.montar(buscar, res, hay => { todo.hidden = escena.hidden = pie.hidden = hay; });
@@ -174,7 +167,7 @@ function verInicio() {
   portada.onpointermove = e => { if (e.pointerType === 'mouse') escena.style.setProperty('--x', (e.clientX / innerWidth - .5).toFixed(3)); };
   vista.className = 'inicio';
   vista.replaceChildren(portada, res, todo);
-  Animar.alBajar(todo, '.panel,.tarjeta,.traducidos');
+  Animar.alBajar(todo, '.panel,.tarjeta');
 }
 
 function verLibro(l) {
@@ -391,8 +384,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=3a1bbbca7e`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=3a1bbbca7e`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=4bb5d63497`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=4bb5d63497`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);

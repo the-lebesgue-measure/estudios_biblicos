@@ -18,3 +18,8 @@
 @media(max-width:480px){.pals{gap:12px 15px}}
 @media(max-width:480px){.palabra .chips{flex-wrap:wrap}.palabra .chips button{padding:0 14px;font-size:14.5px}}
 .cabecera .dice .util{margin-top:18px}.cabecera .dice .util .boton{margin-top:0}
+/* Tarjetas de la portada y página de cada Testamento */
+.muestra{display:grid;place-items:center;height:210px;padding:10px}.muestra .pal{gap:4px}.muestra .pal .orig{font-size:52px;line-height:1.5;color:var(--vino)}.muestra .pal .pr{font-size:17px}.muestra .pal .li{font-size:19px}
+@media(min-width:700px) and (max-width:999px){.muestra{height:270px}}@media(min-width:1000px){.muestra{height:200px}.muestra .pal .orig{font-size:44px}}
+@media(max-width:699px){.muestra{height:116px;padding:4px}.muestra .pal{gap:0}.muestra .pal .orig{font-size:30px;line-height:1.5}.muestra .pal .pr{font-size:13px}.muestra .pal .li{font-size:15px}}
+.bajar-pdf{margin:22px 0 4px}.bajar-pdf .boton{white-space:normal}#vista.palabra .largo{font-size:clamp(40px,11vw,76px)}

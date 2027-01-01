@@ -198,7 +198,7 @@ select{min-height:44px;min-width:0;flex:0 1 150px;border:1px solid var(--linea);
 @media(min-width:800px){.chips{flex-wrap:wrap;overflow:visible}}
 .min{font-size:1.14em;line-height:1.5;border-left:2px solid var(--vino);padding-left:20px}
 .cabecera .dice .boton{align-self:flex-start;margin-top:18px;background:var(--fondo);white-space:normal}
-.traducidos{margin:64px 0 0;padding:28px 22px;border:1px solid var(--linea);border-radius:22px}.traducidos h2{margin:0;font-size:clamp(28px,7vw,38px)}.traducidos p{margin:8px 0 20px;color:var(--suave);max-width:36em}.traducidos div{display:flex;flex-wrap:wrap;gap:10px}
+
 @media(max-width:699px){.cabecera .dice{z-index:2}.cabecera h1.larga{font-size:min(34px,8.2vw)}}
 @media(min-width:1200px){.gente{--h:min(28.5vw,430px)}.gente a{margin:0 calc(var(--h)*-.084)}.gente .n3{display:block}}
 /* Preguntas al final del capítulo (preguntas.py) */
@@ -210,9 +210,9 @@ select{min-height:44px;min-width:0;flex:0 1 150px;border:1px solid var(--linea);
 @media(hover:hover){#ir-buscar:hover{background:var(--tinta);color:var(--fondo)}#menu a:hover{color:var(--vino)}}
 /* Portada: las secciones en una cuadrícula compacta, para llegar antes a los libros */
 .hero .util{margin-top:14px}.hero .util>*{margin-top:0;font-size:15px}.saltos{scroll-margin-top:-16px}
-@media(min-width:1000px){.paneles{grid-template-columns:repeat(4,1fr)}.panel>svg,.franjas,.letras,.retrato{height:200px}.panel .pie{padding:16px 20px 20px}.panel b{font-size:24px}.pie span{font-size:15.5px}.letras{font-size:64px;gap:24px}}
+@media(min-width:1000px){.paneles{grid-template-columns:repeat(5,1fr);gap:16px}.panel>svg,.franjas,.letras,.retrato{height:200px}.panel .pie{padding:14px 16px 18px}.panel b{font-size:22px}.pie span{font-size:15.5px}.letras{font-size:46px;gap:16px}}
 @media(max-width:699px){
-.hero .util>*{font-size:14px;padding:0 14px}.poner-app{gap:8px}.traducidos{padding:24px 18px}.traducidos .boton{font-size:15px;padding:0 15px}
+.hero .util>*{font-size:14px;padding:0 14px}.poner-app{gap:8px}
 #app>header{gap:12px}.acciones{gap:6px}#app>header #abrir-menu{padding:0 14px}#inicio{overflow:hidden;text-overflow:ellipsis}
 .paneles{grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 36px}.panel{border-radius:16px}.panel>svg,.franjas,.letras,.retrato{height:116px}
 .panel .pie{padding:10px 12px 12px;flex:1}.panel b{font-size:18.5px;line-height:1.2}.panel .pie>span{display:none}
