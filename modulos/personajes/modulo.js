@@ -10,7 +10,7 @@ const estado = { era: '', busca: '', alto: 0 }; // se conserva al abrir una fich
 const limpio = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function h(tipo, clase, ...hijos) {
   const e = document.createElement(tipo);
-  if (clase) e.className = clase;
+  if (clase) e.className = clase.trim().split(/\s+/).map(c => 'per-' + c).join(' '); // prefijo propio: la página tiene clases con los mismos nombres
   for (const x of hijos) if (x != null && x !== '') e.append(x);
   return e;
 }
@@ -22,7 +22,7 @@ export async function montar(raiz, ctx) {
     for (const e of es) if (e.isIntersecting) { ojo.unobserve(e.target); poner(e.target); }
   }, { root: raiz, rootMargin: '500px' });
   async function poner(img) {
-    try { const u = await ctx.imagen(img.dataset.f); if (vivo) { img.onload = () => img.classList.add('lista'); img.src = u; } } catch { img.remove(); }
+    try { const u = await ctx.imagen(img.dataset.f); if (vivo) { img.onload = () => img.classList.add('per-lista'); img.src = u; } } catch { img.remove(); }
   }
   function dibujo(f, alt, ya) {
     const i = h('img'); i.alt = alt; i.dataset.f = f; i.decoding = 'async';
@@ -133,9 +133,9 @@ export async function montar(raiz, ctx) {
     const det = h('details', 'mas', h('summary', '', F.nc === 1 ? 'El capítulo donde aparece' : `Los ${F.nc} capítulos donde se lo nombra`), todos);
     const cs = sec('Para leer su historia', '', leer, det);
     if (leer.children.length > 6) {
-      leer.classList.add('corta');
+      leer.classList.add('per-corta');
       const b = h('button', 'boton', `Ver los ${leer.children.length} capítulos`); b.type = 'button';
-      b.onclick = () => { leer.classList.remove('corta'); b.remove(); }; leer.after(b);
+      b.onclick = () => { leer.classList.remove('per-corta'); b.remove(); }; leer.after(b);
     }
     art.append(cs);
 

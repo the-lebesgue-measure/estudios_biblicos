@@ -63,7 +63,7 @@ export async function montar(raiz, ctx) {
   const nuevo = (e, i) => {
     const b = crear('button', 'ev'); b.type = 'button'; b.dataset.id = e.id;
     b.setAttribute('aria-label', e.t + ', ' + e.f);
-    const d = crear('span', 'dib', null, b); crear('span', 'rot c-' + e.c, e.t, b);
+    const d = crear('span', 'dib', null, b); crear('span', 'lin-rot c-' + e.c, e.t, b);
     b.addEventListener('click', () => { if (!movido) abrir(e); });
     b.addEventListener('focus', () => { if (!viaje && b.matches(':focus-visible') && !visibleX(e)) volar(e.u, Math.max(k, e.k)); });
     return Object.assign(e, { i, el: b, d, u: ux(e.y), on: false });
@@ -332,7 +332,7 @@ export async function montar(raiz, ctx) {
   }
   function ponerEcos(v) { verEcos = v; bEcos.setAttribute('aria-pressed', v); marco.classList.toggle('ecos', v); tArco = performance.now(); quitarAyuda(); if (v) { cerrar(); aviso('Cada arco une un suceso con otro que lo recuerda. Toca uno.'); volar(U / 2, k0, 0); } else pedir(); }
   let tAviso = 0;
-  function aviso(t) { ayuda.textContent = t; ayuda.classList.remove('fuera'); clearTimeout(tAviso); tAviso = setTimeout(quitarAyuda, 5000); }
+  function aviso(t) { ayuda.textContent = t; ayuda.classList.remove('lin-fuera'); clearTimeout(tAviso); tAviso = setTimeout(quitarAyuda, 5000); }
 
   // --- recorrido automático por los sucesos principales
   const RUTA = evs.filter(e => e.p === 1); let viaje = null;
@@ -445,7 +445,7 @@ export async function montar(raiz, ctx) {
     else if (y > Math.max(0, base) + ejeH) for (const c of carriles) { const cy = base + ejeH + c.y; if (y >= cy - 2 && y < cy + FH) { const s = c.s.filter(s => x >= px(s.a) - 5 && x <= px(s.b) + 5).sort((p, q) => Math.abs((px(p.a) + px(p.b)) / 2 - x) - Math.abs((px(q.a) + px(q.b)) / 2 - x))[0]; if (s) return abrirFranja(s); } }
     cerrar();
   });
-  const quitarAyuda = () => ayuda.classList.add('fuera'); const tAyuda = setTimeout(quitarAyuda, 6000);
+  const quitarAyuda = () => ayuda.classList.add('lin-fuera'); const tAyuda = setTimeout(quitarAyuda, 6000);
 
   // --- fotos reales: se piden solo cuando se van a ver
   const REL = { h: 'Hallazgo', l: 'El lugar', t: 'Según la tradición', d: 'Se discute', e: 'De su época', p: 'Es posterior', r: 'Reconstrucción', i: 'Imaginado después' };
@@ -459,7 +459,7 @@ export async function montar(raiz, ctx) {
   function tira(e, p) {
     if (!e.fotos) return; crear('div', 'sub2', e.fotos.some(f => f.r === 'i') ? (e.fotos.length > 1 ? `Imágenes (${e.fotos.length})` : 'Imagen') : e.fotos.length > 1 ? `Fotos reales (${e.fotos.length})` : 'Foto real', p);
     const t = crear('div', 'tira', null, p);
-    for (const f of e.fotos) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, e.fotos), t); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'pie', f.x, b); }
+    for (const f of e.fotos) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, e.fotos), t); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'lin-pie', f.x, b); }
   }
   // visor a pantalla completa
   const visor = crear('section', 'visor', null, marco); visor.hidden = true; visor.tabIndex = -1; visor.setAttribute('role', 'dialog'); let antes = null, lista = [], cual = 0;
@@ -493,7 +493,7 @@ export async function montar(raiz, ctx) {
       const s = l.filter(q => q.era === e.id); if (!s.length) continue;
       const t = crear('div', 'eraf', null, galeria); crear('i', null, null, t).style.background = e.col[2]; t.append(e.n);
       const r = crear('div', 'reja', null, galeria);
-      for (const f of s) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, l), r); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'pie', f.pie, b); }
+      for (const f of s) { const b = boton('', 'Ampliar: ' + f.t, () => ampliar(f, l), r); b.className = 'foto'; const m = crear('span', 'marcof', null, b); imagen(f, m); etiqueta(f, m); crear('b', null, f.t, b); crear('span', 'lin-pie', f.pie, b); }
     }
   }
 
@@ -512,17 +512,17 @@ export async function montar(raiz, ctx) {
     crear('div', 'nota', 'Dibujados a partir de los versículos, no de la imagen más conocida. Toca uno para ver qué sale del texto y qué es imaginado.', seres);
     for (const g in Q.g) {
       const l = Q.l.filter(q => q.g === g); if (!l.length) continue; crear('div', 'eraf', Q.g[g], seres); const r = crear('div', 'reja', null, seres);
-      for (const q of l) { const b = boton('', q.t, () => abrirSer(q), r); b.className = 'foto ser'; b.dataset.s = q.id; dibSer(q, crear('span', 'marcos', null, b)); crear('b', null, q.t, b); crear('span', 'pie', D.nom[q.pas[0][0]] + ' ' + q.pas[0][1].replace(/-/g, '–'), b); }
+      for (const q of l) { const b = boton('', q.t, () => abrirSer(q), r); b.className = 'foto ser'; b.dataset.s = q.id; dibSer(q, crear('span', 'marcos', null, b)); crear('b', null, q.t, b); crear('span', 'lin-pie', D.nom[q.pas[0][0]] + ' ' + q.pas[0][1].replace(/-/g, '–'), b); }
     }
     const b = vuelta && seres.querySelector(`[data-s="${vuelta}"]`); if (b) { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } else seres.focus({ preventScroll: true });
   }
   function abrirSer(q) {
     cerrar(); seres.hidden = false; cabSeres(q.t, () => abrirSeres(q.id)); ctx.ponerSub('ser-' + q.id);
     const c = crear('div', 'unser', null, seres); dibSer(q, crear('div', 'marcos', null, c)); const p = crear('div', null, null, c);
-    crear('div', 'cita', q.q, p);
+    crear('div', 'lin-cita', q.q, p);
     const li = (t, l) => { crear('div', 'sub2', t, p); const u = crear('ul', 'rasgos', null, p); l.forEach(x => crear('li', null, x, u)); };
     li('Lo que dice el texto', q.si); li('Lo que no dice, o se discute', q.no); enlaces([], p, q.pas);
-    const ev = q.ev.map(i => porId.get(i)).filter(Boolean); if (ev.length) { crear('div', 'sub2', 'En la línea del tiempo', p); const s = crear('div', 'saltos', null, p); ev.forEach(e => { const b = boton('', 'Ver en la línea: ' + e.t, () => { cerrarSeres(); abrir(e); }, s); const d = crear('span', 'mini', null, b); d.style.background = eraPor.get(e.era).col[1]; pintarDib(d, e.id); const x = crear('span', null, null, b); crear('b', null, e.t, x); crear('span', 'mot', e.f, x); }); }
+    const ev = q.ev.map(i => porId.get(i)).filter(Boolean); if (ev.length) { crear('div', 'sub2', 'En la línea del tiempo', p); const s = crear('div', 'lin-saltos', null, p); ev.forEach(e => { const b = boton('', 'Ver en la línea: ' + e.t, () => { cerrarSeres(); abrir(e); }, s); const d = crear('span', 'mini', null, b); d.style.background = eraPor.get(e.era).col[1]; pintarDib(d, e.id); const x = crear('span', null, null, b); crear('b', null, e.t, x); crear('span', 'mot', e.f, x); }); }
     crear('div', 'nota', 'Dibujo generado con inteligencia artificial (Gemini). Es una recreación. Cita: Reina-Valera 1909 con ortografía actualizada.', p); seres.focus({ preventScroll: true });
   }
   const tiraSeres = (e, p) => { const l = Q.l.filter(q => q.ev.includes(e.id)); if (!l.length) return; crear('div', 'sub2', 'Cómo lo describe el texto', p); const t = crear('div', 'tseres', null, p); for (const q of l) { const b = boton('', q.t, () => abrirSer(q), t); dibSer(q, b); crear('span', null, q.t, b); } };
@@ -580,7 +580,7 @@ export async function montar(raiz, ctx) {
     ficha.append(s);
   }
   const salto = (e, t, p) => { const b = boton('', e.t + '. ' + t, () => abrir(e), p); const d = crear('span', 'mini', null, b); d.style.background = eraPor.get(e.era).col[1]; pintarDib(d, e.id); const x = crear('span', null, null, b); crear('b', null, e.t, x); crear('span', 'mot', t, x); };
-  function abrirEco(q) { sel = null; todos.forEach(e => e.el.classList.remove('sel')); cabecera(null, null, q.t, 'Un eco entre dos sucesos'); const c = crear('div', 'saltos', null, ficha); salto(q.a, q.a.f, c); salto(q.b, q.b.f, c); enlaces([], ficha, [...(q.a.pas || []).slice(0, 2), ...(q.b.pas || []).slice(0, 2)]); mostrar(); pedir(); }
+  function abrirEco(q) { sel = null; todos.forEach(e => e.el.classList.remove('sel')); cabecera(null, null, q.t, 'Un eco entre dos sucesos'); const c = crear('div', 'lin-saltos', null, ficha); salto(q.a, q.a.f, c); salto(q.b, q.b.f, c); enlaces([], ficha, [...(q.a.pas || []).slice(0, 2), ...(q.b.pas || []).slice(0, 2)]); mostrar(); pedir(); }
   function abrirVida(v) {
     todos.forEach(q => q.el.classList.remove('sel')); sel = v;
     cabecera({ 0: 'adan-eva', 6: 'enoc', 7: 'matusalen', 9: 'noe', 19: 'abraham' }[v.i] || 'g-profeta', D.eras[0].col[1], v.t, `Vive ${v.v} años según Génesis ${v.i < 10 ? 5 : 11}`);
@@ -597,11 +597,11 @@ export async function montar(raiz, ctx) {
     if (e.c === 'f' || e.c === 'p') {
       const v = carriles.filter(c => c.n && c.n !== 'Quién domina la región').map(c => [c, c.s.find(s => e.y >= s.y0 && e.y < s.y1)]).filter(q => q[1]);
       const vecinos = (e.m ? evs : mun).filter(q => q.c !== 's' && Math.abs(q.y - e.y) <= (e.y > -10 ? 12 : 45)).sort((a, b) => Math.abs(a.y - e.y) - Math.abs(b.y - e.y)).slice(0, e.m ? 3 : 2);
-      if (vecinos.length) { crear('div', 'sub2', e.m ? 'Por esos años, en la Biblia' : 'Por esos años, en el mundo', ficha); const b = crear('div', 'saltos', null, ficha); vecinos.forEach(q => salto(q, q.f, b)); }
+      if (vecinos.length) { crear('div', 'sub2', e.m ? 'Por esos años, en la Biblia' : 'Por esos años, en el mundo', ficha); const b = crear('div', 'lin-saltos', null, ficha); vecinos.forEach(q => salto(q, q.f, b)); }
       if (v.length) { crear('div', 'sub2', 'Al mismo tiempo', ficha); const b = crear('div', 'mismo', null, ficha); v.forEach(([c, s]) => { const q = boton('', c.n + ': ' + s.t, () => abrirFranja(s), b); crear('i', null, null, q).style.background = c.col; q.append((c.n === s.t ? '' : c.n.replace(' y los reinos griegos', '') + ': ') + s.t); }); }
     }
     const ec = ecos.filter(q => q.a === e || q.b === e);
-    if (ec.length) { crear('div', 'sub2', 'Ecos: sucesos que se responden', ficha); const b = crear('div', 'saltos', null, ficha); ec.forEach(q => salto(q.a === e ? q.b : q.a, q.t, b)); }
+    if (ec.length) { crear('div', 'sub2', 'Ecos: sucesos que se responden', ficha); const b = crear('div', 'lin-saltos', null, ficha); ec.forEach(q => salto(q.a === e ? q.b : q.a, q.t, b)); }
     if (e.l) mapa(e.l);
     fuentes(e, ficha);
     const L = e.m ? mun : evs, n = crear('div', 'pasos2', null, ficha), a = L[e.i - 1], b = L[e.i + 1];
