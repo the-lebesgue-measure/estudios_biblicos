@@ -50,6 +50,14 @@
 .mod-rutas .boton{box-sizing:border-box;padding:0 20px;border:1px solid var(--suave);border-radius:22px;line-height:42px!important;text-decoration:none}
 .mod-rutas .boton:hover{border-color:var(--tinta)}
 .mod-rutas .corta .parada:not(.ese),.mod-rutas .corta section:not(:has(.ese)){display:none}
+.mod-rutas .ramas{margin-top:20px;padding-top:32px;border-top:1px solid var(--linea);scroll-margin-top:8px}
+.mod-rutas .ramas h2{margin:0 0 14px;font-size:clamp(28px,5vw,36px)}
+.mod-rutas .ramas>p{color:var(--suave)}
+.mod-rutas .rama-tema{margin-top:32px}
+.mod-rutas dl{margin:0;border-top:1px solid var(--linea)}
+.mod-rutas dt{padding-top:14px;font:600 15px/1.5 var(--letra,sans-serif)}
+.mod-rutas dd{margin:0;padding-bottom:14px;border-bottom:1px solid var(--linea);overflow-wrap:break-word}
+.mod-rutas dd a{color:var(--suave);font:15px/1.5 var(--letra,sans-serif);text-underline-offset:3px}
 .mod-rutas .mas h2{margin:30px 0 20px;font-size:32px}
 @media (max-width:640px){.mod-rutas .con{grid-template-columns:1fr;gap:8px}.mod-rutas .con img{grid-row:1;justify-self:start;max-height:190px}.mod-rutas .parada{padding-left:46px}.mod-rutas .parada h3{font-size:25px}}
 @media (prefers-reduced-motion:reduce){.mod-rutas *{transition:none!important}}
