@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=8da12d1928#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=8da12d1928`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=387ec8a71f#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=387ec8a71f`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -117,17 +117,18 @@ function grupo(g, i) {
     el('div', {className: 'titular'}, el('h2', {textContent: g.titulo}), el('p', {textContent: `${g.libros.length} libros, ${numerar(g.libros.reduce((s, l) => s + l.caps.length, 0))} capítulos`.replace(/^(\d+) libros/, g.titulo.startsWith('Textos') ? '$1 textos' : '$1 libros')})), ...cuerpo);
 }
 
-// Los PDF de Anthonny con la traducción palabra por palabra. Viven en la rama main del repositorio público: aquí solo se enlazan.
+// Los PDF de Anthonny con la traducción palabra por palabra. Viven en la rama main del repositorio público: aquí se enlazan, y su texto se lee en #palabra (palabra.js).
 const TRADUCIDOS = 'https://github.com/the-lebesgue-measure/estudios_biblicos';
 function traducido(l, g) {
   const t = {'Antiguo Testamento': 'antiguo_testamento', 'Nuevo Testamento': 'nuevo_testamento'}[g.titulo];
-  return t ? el('a', {className: 'boton', href: `${TRADUCIDOS}/raw/main/${t}/${l.nombre.normalize('NFD').replace(/[^a-z0-9]/gi, '')}.pdf`, textContent: 'PDF palabra por palabra'}) : '';
+  return t ? el('div', {className: 'util'}, el('a', {className: 'boton', href: '#palabra-' + l.id, textContent: 'Palabra por palabra'}),
+    el('a', {className: 'boton', ariaLabel: 'PDF palabra por palabra', href: `${TRADUCIDOS}/raw/main/${t}/${l.nombre.normalize('NFD').replace(/[^a-z0-9]/gi, '')}.pdf`, textContent: 'PDF'})) : '';
 }
 function traducidos() {
   const a = (h, t) => el('a', {className: 'boton', href: TRADUCIDOS + h, textContent: t});
   return el('section', {className: 'traducidos'}, el('h2', {textContent: 'Traducción palabra por palabra'}),
     el('p', {textContent: 'Los PDF de Anthonny con el texto en español, el texto original y la traducción de cada palabra.'}),
-    el('div', {}, a('/raw/main/antiguo_testamento/AntiguoTestamento.pdf', 'Antiguo Testamento (PDF, 23 MB)'), a('/raw/main/nuevo_testamento/NuevoTestamento.pdf', 'Nuevo Testamento (PDF, 8 MB)'), a('#libros', 'Libro por libro en GitHub')));
+    el('div', {}, el('a', {className: 'boton', href: '#palabra', textContent: 'Leer en la página'}), a('/raw/main/antiguo_testamento/AntiguoTestamento.pdf', 'Antiguo Testamento (PDF, 23 MB)'), a('/raw/main/nuevo_testamento/NuevoTestamento.pdf', 'Nuevo Testamento (PDF, 8 MB)'), a('#libros', 'Libro por libro en GitHub')));
 }
 
 // Jesús en el centro y seis personajes a los lados; en el celular se ven los cuatro más cercanos. Cada uno lleva a su ficha.
@@ -143,7 +144,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=8da12d1928`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=387ec8a71f`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -273,6 +274,7 @@ function verAcerca() {
 <h2>Textos y datos</h2>
 <ul><li>Reina-Valera 1909 con ortografía actualizada, de dominio público. Las palabras son las mismas; solo cambia cómo se escriben.</li>
 <li>Libros de la Biblia católica: Biblia Platense, de Juan Straubinger (1883-1956). Es de dominio público en Costa Rica desde el 1 de enero de 2027, al pasar los 70 años que fija la ${a('https://www.wipo.int/wipolex/es/text/416690', 'Ley 6683')} (artículos 58 y 65). En otros países, como Estados Unidos, puede no serlo.</li>
+<li>Texto hebreo y arameo de la traducción palabra por palabra: Códice de Leningrado, de ${a('https://github.com/openscriptures/morphhb', 'Open Scriptures Hebrew Bible')}, CC BY 4.0.</li>
 <li>Nuevo Testamento griego: SBLGNT, © 2010 Society of Biblical Literature y Logos Bible Software, ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}.</li>
 <li>Referencias entre versículos y sus votos: ${a('https://www.openbible.info/labs/cross-references/', 'OpenBible.info')}, CC BY.</li>
 <li>Capítulos donde aparece cada personaje: ${a('https://github.com/STEPBible/STEPBible-Data', 'STEPBible')}, CC BY 4.0, con ajustes propios.</li>
@@ -285,7 +287,7 @@ function verAcerca() {
 <ul><li>Los personajes y las escenas están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
 <li>Cada foto de la línea del tiempo y de los personajes lleva al pie su autor y su licencia.</li>
 <li>La idea del mapa de arcos viene del de Chris Harrison y Christoph Römhild.</li>
-<li>Letra: Newsreader e Inter, con licencia SIL Open Font License.</li></ul>`}));
+<li>Letra: Newsreader, Inter, GFS Didot y Noto Serif Hebrew, con licencia SIL Open Font License.</li></ul>`}));
 }
 
 function pasos(l, c) {
@@ -386,8 +388,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=8da12d1928`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=8da12d1928`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=387ec8a71f`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=387ec8a71f`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
@@ -410,6 +412,7 @@ function ruta() {
   Voz.parar();
   scrollTo(0, 0);
   if (/^#buscar(=|$)/.test(location.hash)) return Buscar.ver();
+  if (mm && mm[1] === 'palabra') return Palabra.ver(mm[2]);
   if (mm && mm[1] === 'planes') return Planes.ver(mm[2]);
   if (mm && mm[1] === 'curiosidades') return verCuriosidades();
   if (mm && mm[1] === 'notas') return Notas.ver();
@@ -445,7 +448,7 @@ async function empezar() {
   }
   // En pantallas anchas, las primeras van también a la vista (#atajos); el resto, solo en el menú.
   const atajos = [['#buscar', 'Buscar'], ...modulos.map(m => ['#' + m.id, m.titulo]), ['#planes', 'Planes de lectura'], ['#notas', 'Mis notas']];
-  const entradas = [['#', 'Libros'], ...atajos, ['#curiosidades', 'Curiosidades'], ['#instalar', 'Instalar y leer sin internet'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
+  const entradas = [['#', 'Libros'], ...atajos, ['#curiosidades', 'Curiosidades'], ['#palabra', 'Palabra por palabra'], ['#instalar', 'Instalar y leer sin internet'], ['#sugerencias', 'Sugerencias'], ['#acerca', 'Acerca de']];
   const enlaces = x => x.map(([href, textContent]) => el('a', {href, textContent}));
   $('atajos').replaceChildren(...enlaces(atajos));
   $('menu').replaceChildren(...enlaces(entradas), ...SinRed.enMenu());

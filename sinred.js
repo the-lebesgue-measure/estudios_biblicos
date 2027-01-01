@@ -18,7 +18,7 @@ const SinRed = (() => {
   });
 
   const TITULOS = {antiguo_testamento: 'Antiguo Testamento', nuevo_testamento: 'Nuevo Testamento', solo_biblia_catolica: 'Solo en la Biblia católica y en las ortodoxas',
-    textos_aparte: 'Textos aparte: no son Biblia', modulos: 'Línea del tiempo, mapas, personajes y rutas'};
+    textos_aparte: 'Textos aparte: no son Biblia', modulos: 'Línea del tiempo, mapas, personajes y rutas', palabra: 'Traducción palabra por palabra'};
   const mega = b => b < 1e6 ? '1 MB' : Math.round(b / 1e6) + ' MB';
   // {ruta: huella} de lo que ya se descargó.
   const hecho = async () => { const r = await (await caches.open(GUARDADO)).match(FICHA); return r ? r.json() : {}; };
@@ -53,7 +53,7 @@ const SinRed = (() => {
   }
 
   // ---------- Actualizar la aplicación instalada. Solo cambia lo guardado de la página: notas, leídos y planes están en localStorage y no se tocan.
-  const MIA = '8da12d1928', BOTON = 'Actualizar la aplicación', pausa = ms => new Promise(ok => setTimeout(ok, ms));
+  const MIA = '387ec8a71f', BOTON = 'Actualizar la aplicación', pausa = ms => new Promise(ok => setTimeout(ok, ms));
   let estado = '', hayNueva = false, mirado = 0;
   const rotulo = () => estado || (hayNueva ? 'Hay una versión nueva: actualizar' : BOTON);
   const decir = t => { estado = t; document.querySelectorAll('.actualizar').forEach(b => { b.textContent = rotulo(); b.classList.toggle('fuerte', hayNueva); }); };
