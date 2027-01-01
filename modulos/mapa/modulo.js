@@ -471,12 +471,14 @@ export async function montar(raiz, ctx) {
   const rango = (a, b) => Array.from({length: b - a}, (_, i) => a + i);
   let tope = 25;
   const verso = v => ({t: 'verso', v});
-  const leer = (v, extra = 0) => !textos ? 'Cargando el texto…' : !textos.length ? 'No se pudo cargar el texto.' : textos.slice(v, v + Math.min(extra, 3) + 1).join(' ') + (extra > 3 ? ' […]' : '');
+  const notaRV = () => el('p', {className: 'nota', textContent: 'Texto de la Reina-Valera 1909, con la ortografía de su época: «crió» es «creó», y «fué» es «fue».'});
+  const leer = (v, extra = 0) => !textos ? 'Cargando el texto…' : !textos.length ? 'No se pudo cargar el texto.' : textos.slice(v, v + Math.min(extra, 3) + 1).join(' ') + (extra > 3 ? ' […]' : '') || 'En la Reina-Valera 1909 este versículo va unido a otro o lleva otro número.';
+  const nVotos = id => `${votos[id]} ${Math.abs(votos[id]) === 1 ? 'voto' : 'votos'}`;
   const boton = (t, f) => el('button', {type: 'button', textContent: t, onclick: f});
   function estudio(c) { const h = ctx.enlace(L[c.l].id, c.c); return h ? el('a', {href: h, textContent: `Leer el estudio de ${nombreCap(c)}`}) : ''; }
   function fila(id, quien, extra, cabeza) {
     return el('li', {}, el('button', {type: 'button', onclick: () => elegir(cabeza ? {t: 'arco', id} : verso(quien))},
-      el('span', {className: 'v', textContent: `${votos[id]} ${Math.abs(votos[id]) === 1 ? 'voto' : 'votos'}`}), el('b', {textContent: cabeza || nombre(quien, extra)}), el('span', {className: 't', textContent: leer(quien, extra)})));
+      el('span', {className: 'v', textContent: nVotos(id)}), el('b', {textContent: cabeza || nombre(quien, extra)}), el('span', {className: 't', textContent: leer(quien, extra)})));
   }
   function masDe(n) { return n > tope ? boton(`Ver ${Math.min(50, n - tope)} más de ${miles(n)}`, () => { tope += 50; const y = ficha.scrollTop; pintarFicha(); ficha.scrollTop = y; }) : ''; }
   function pintarFicha() {
@@ -484,7 +486,7 @@ export async function montar(raiz, ctx) {
     if (f.t === 'verso') {
       const c = capDe(f.v), sal = rango(desde[f.v], desde[f.v + 1]), ent = Array.from(llegan.subarray(hacia[f.v], hacia[f.v + 1])).sort((a, b) => votos[b] - votos[a]);
       titulo = nombre(f.v);
-      cuerpo = [el('p', {className: 'texto', textContent: leer(f.v)}),
+      cuerpo = [el('p', {className: 'texto', textContent: leer(f.v)}), notaRV(),
         el('div', {className: 'acc'}, estudio(c), boton('Acercar', () => irVerso(f.v)), boton('Ver sus arcos enteros', irATodo)),
         sal.length ? el('h3', {textContent: `Sus referencias (${sal.length})`}) : '', el('ul', {className: 'lista'}, ...sal.slice(0, tope).map(i => fila(i, B[i], largo[i]))),
         ent.length ? el('h3', {textContent: `Versículos que remiten a este (${ent.length})`}) : '', el('ul', {className: 'lista'}, ...ent.slice(0, tope).map(i => fila(i, A[i], 0))),
@@ -492,9 +494,9 @@ export async function montar(raiz, ctx) {
     } else if (f.t === 'arco') {
       const a = A[f.id], b = B[f.id];
       titulo = `${nombre(a)} y ${nombre(b, largo[f.id])}`;
-      cuerpo = [el('p', {className: 'nota', textContent: `${votos[f.id]} votos de los lectores. Toca un versículo para ver todas sus referencias.`}),
+      cuerpo = [el('p', {className: 'nota', textContent: `${nVotos(f.id)} de los lectores. Toca un versículo para ver todas sus referencias.`}),
         el('ul', {className: 'lista'}, ...[[a, 0], [b, largo[f.id]]].map(([v, x]) => el('li', {}, el('button', {type: 'button', onclick: () => elegir(verso(v))}, el('b', {textContent: nombre(v, x)}), el('span', {className: 't', textContent: leer(v, x)}))))),
-        el('div', {className: 'acc', style: 'margin-top:12px'}, boton('Ver el arco entero', () => { const m = Math.abs(a - b) * .08 + 2; volar(Math.min(a, b) - m, Math.max(a, b) + m); }))];
+        el('div', {className: 'acc', style: 'margin:12px 0'}, boton('Ver el arco entero', () => { const m = Math.abs(a - b) * .08 + 2; volar(Math.min(a, b) - m, Math.max(a, b) + m); })), notaRV()];
     } else if (f.t === 'libro' || f.t === 'cap') {
       const o = f.t === 'libro' ? L[f.l] : f.c;
       titulo = f.t === 'libro' ? o.nombre : nombreCap(o);
@@ -505,7 +507,7 @@ export async function montar(raiz, ctx) {
         el('div', {className: 'acc'}, f.t === 'cap' ? estudio(o) : '', boton('Acercar', () => irA(o)), boton('Ver toda la Biblia', irATodo)),
         el('h3', {textContent: 'Libros con los que más se conecta'}),
         el('div', {className: 'acc'}, ...top.map(l => boton(`${L[l].nombre} (${miles(cu[l])})`, () => elegir({t: 'libro', l})))),
-        el('h3', {textContent: 'Conexiones más votadas'}),
+        el('h3', {textContent: 'Conexiones más votadas'}), notaRV(),
         el('ul', {className: 'lista'}, ...f.refs.slice(0, tope).map(i => fila(i, B[i], largo[i], `${nombre(A[i])} con ${nombre(B[i], largo[i])}`))), masDe(f.refs.length)];
     } else {
       titulo = 'Qué es este mapa';
@@ -516,7 +518,7 @@ export async function montar(raiz, ctx) {
           el('li', {textContent: 'Toca la franja de abajo para elegir un libro. Más de cerca eliges capítulos, y después versículos.'}),
           el('li', {textContent: 'De lejos, las barras de abajo indican cuántos versículos tiene cada capítulo. De cerca, cuántas referencias tiene cada versículo.'})),
         el('p', {textContent: 'Los votos son de los lectores de OpenBible.info. Cuantos más tiene una referencia, más marcada se ve su línea. Con pocos votos, o con votos negativos, la relación es más dudosa.'}),
-        el('p', {className: 'nota'}, 'Referencias: ', el('a', {href: 'https://www.openbible.info/labs/cross-references/', target: '_blank', rel: 'noopener noreferrer', textContent: 'OpenBible.info'}), ' (CC BY). Texto: Reina-Valera 1909, dominio público. El diseño de arcos se inspira en el de Chris Harrison y Christoph Römhild.')];
+        el('p', {className: 'nota'}, 'Referencias: ', el('a', {href: 'https://www.openbible.info/labs/cross-references/', target: '_blank', rel: 'noopener noreferrer', textContent: 'OpenBible.info'}), ' (CC BY). Texto: Reina-Valera 1909, dominio público. Se conserva su ortografía, que es la de su época: por eso Génesis 1:1 dice «crió», que hoy se escribe «creó». El diseño de arcos se inspira en el de Chris Harrison y Christoph Römhild.')];
     }
     const cab = el('div', {className: 'cab'}, atras.length ? bot('Volver', 'M12 4l-6 6 6 6', () => elegir(atras.pop(), {volver: true})) : '', el('h2', {textContent: titulo}), bot('Cerrar', 'M5 5l10 10M15 5L5 15', () => { elegir(null); lienzos.focus({preventScroll: true}); }));
     ficha.replaceChildren(cab, ...cuerpo.filter(Boolean));
