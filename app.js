@@ -45,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=387ec8a71f#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=387ec8a71f`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=44ed801255#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=44ed801255`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -144,7 +144,7 @@ function escenario() {
   const poner = () => {
     const g = GRUPOS[grupoActual];
     gente.replaceChildren(...[...g.slice(0, 3), ['jesus', 'Jesús'], ...g.slice(3)].map(([id, nombre], i) =>
-      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=387ec8a71f`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
+      el('a', {href: '#personajes-' + id, title: nombre, className: 'n' + Math.abs(i - 3)}, el('img', {src: `arte/g-${id}.webp?v=44ed801255`, alt: nombre, onerror: e => e.target.parentNode.remove()}))));
   };
   const otro = el('button', {type: 'button', textContent: 'Otros personajes', onclick: () => { grupoActual = (grupoActual + 1) % GRUPOS.length; poner(); }});
   poner();
@@ -283,10 +283,11 @@ function verAcerca() {
 <li>Textos de Qumrán: transcripción de Martin G. Abegg, Jr., en ETCBC/dss, ${a('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')}, sin uso comercial.</li>
 <li>1 Enoc y Jubileos en ge'ez: Beta maṣāḥǝft, Universidad de Hamburgo, CC BY-SA 4.0.</li></ul>
 <p>Cada capítulo lleva al final sus fuentes completas.</p>
-<h2>Dibujos, fotos y letra</h2>
+<h2>Dibujos, fotos, voz y letra</h2>
 <ul><li>Los personajes y las escenas están hechos con Gemini, la inteligencia artificial de Google. Son recreaciones, no retratos.</li>
 <li>Cada foto de la línea del tiempo y de los personajes lleva al pie su autor y su licencia.</li>
 <li>La idea del mapa de arcos viene del de Chris Harrison y Christoph Römhild.</li>
+<li>La voz grabada de «Escuchar» es sintética: voz «em_alex» del modelo Kokoro-82M, de hexgrad, con ${a('https://www.apache.org/licenses/LICENSE-2.0', 'licencia Apache 2.0')}, con el tono bajado. No es la de una persona.</li>
 <li>Letra: Newsreader, Inter, GFS Didot y Noto Serif Hebrew, con licencia SIL Open Font License.</li></ul>`}));
 }
 
@@ -331,7 +332,7 @@ async function verCapitulo(l, c) {
   }
   vista.replaceChildren(pasos(l, c), art, pasos(l, c));
   const aqui = `${l.id}-${c[0]}`;
-  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2]), Notas.favorito(aqui), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)));
+  art.querySelector('.portada')?.append(el('div', {className: 'util'}, Voz.boton(art, c[2], aqui), Notas.favorito(aqui), botonCompartir(c[2] + (c[3] ? ': ' + c[3] : ''), `leer/${l.id}-${c[0]}.html`), botonPdf(c)));
   art.after(Leidos.boton(aqui), Planes.pie(aqui), el('p', {className: 'error-aqui'}, el('a', {href: '#sugerencias-' + aqui, textContent: '¿Has visto un error? Escríbelo'})));
   Notas.montar(art, aqui, c[2]);
   art.querySelector('.portada')?.after(Escenas.capitulo(l.id, c[0]));
@@ -388,8 +389,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=387ec8a71f`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=387ec8a71f`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=44ed801255`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=44ed801255`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
