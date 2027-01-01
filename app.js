@@ -3,10 +3,8 @@ const $ = id => document.getElementById(id);
 const vista = $('vista');
 let indice = null, turno = 0;
 
-// Sugerencias: código de Web3Forms, que reenvía los mensajes al correo del autor. Es público por diseño.
-// Vacío, la página ofrece abrir un aviso en GitHub.
-const CLAVE_FORMULARIO = '';
-const REPO = 'https://github.com/the-lebesgue-measure/estudios_biblicos';
+// Lo eligió Anthonny para recibir las sugerencias.
+const CORREO = 'anthonnywilliamfloresrojas@gmail.com';
 
 // Los datos van comprimidos con gzip.
 async function traer(ruta) {
@@ -47,8 +45,8 @@ function trazo(tipo, atributos, ...hijos) {
   e.append(...hijos);
   return e;
 }
-const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=05e8784d3a#${n}`}));
-const figura = n => el('img', {src: `arte/${n}.webp?v=05e8784d3a`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
+const fondo = n => trazo('svg', {class: 'fondo', 'aria-hidden': 'true'}, trazo('use', {href: `arte/fondos.svg?v=7f7be7426e#${n}`}));
+const figura = n => el('img', {src: `arte/${n}.webp?v=7f7be7426e`, alt: '', className: n + (ANCHOS.has(n) ? ' ancho-d' : '')});
 
 // Partes de cada testamento, por el orden de sus libros: [título, cuántos].
 const PARTES = {
@@ -227,40 +225,13 @@ function verSugerencias(sub) {
   document.title = 'Sugerencias';
   vista.className = 'sugiere';
   const m = /^([a-z0-9_]+)-(\d+)$/.exec(sub), l = m && libros().find(x => x.id === m[1]), c = l && l.caps.find(x => x[0] === +m[2]);
-  const texto = el('textarea', {id: 'mensaje', rows: 7, required: true, maxLength: 5000});
-  const sobre = el('input', {type: 'text', id: 'sobre', value: c ? c[2] : '', placeholder: 'Rut 2, el mapa, la página…', maxLength: 120});
-  const estado = el('p', {className: 'ui'}), enviar = el('button', {className: 'fuerte', textContent: CLAVE_FORMULARIO ? 'Enviar' : 'Seguir en GitHub'});
-  estado.setAttribute('role', 'status');
-  const campo = (e, t) => [el('label', {htmlFor: e.id, textContent: t}), e];
-  const correo = el('input', {type: 'email', id: 'correo', autocomplete: 'email', maxLength: 200}), trampa = el('input', {type: 'checkbox', hidden: true, tabIndex: -1});
-  const f = el('form', {}, ...campo(sobre, '¿Sobre qué es? (opcional)'), ...campo(texto, 'Tu sugerencia o el error que has visto'),
-    ...(CLAVE_FORMULARIO ? campo(correo, 'Tu correo, si quieres respuesta (opcional)') : []), trampa,
-    el('p', {className: 'menor', textContent: CLAVE_FORMULARIO ? 'El mensaje llega por correo al autor a través de Web3Forms. No se publica.'
-      : 'Se abrirá GitHub con el texto ya puesto. Necesitas una cuenta, y el mensaje se verá en público: no pongas datos personales.'}),
-    enviar, estado);
-  f.onsubmit = async ev => {
-    ev.preventDefault();
-    if (!texto.value.trim()) { estado.textContent = 'Escribe primero el mensaje.'; return; }
-    if (!CLAVE_FORMULARIO) {
-      open(`${REPO}/issues/new?` + new URLSearchParams({title: 'Sugerencia' + (sobre.value.trim() ? ': ' + sobre.value.trim() : ''), body: texto.value.trim()}), '_blank', 'noopener');
-      return;
-    }
-    enviar.disabled = true;
-    estado.textContent = 'Enviando…';
-    try {
-      const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({access_key: CLAVE_FORMULARIO, subject: 'Estudios bíblicos: ' + (sobre.value.trim() || 'sugerencia'), from_name: 'Estudios bíblicos', message: texto.value.trim(), ...(correo.value ? {email: correo.value} : {}), botcheck: trampa.checked})});
-      const d = await r.json();
-      if (!r.ok || !d.success) throw new Error(d.message || r.status);
-      f.replaceChildren(el('p', {textContent: 'Enviado. Gracias por escribir.'}));
-    } catch (e) {
-      console.error(e);
-      estado.textContent = 'No se pudo enviar. Tu texto sigue aquí: vuelve a intentarlo en un momento.';
-      enviar.disabled = false;
-    }
-  };
+  const asunto = 'Sugerencia sobre ' + (c ? c[2] : 'los estudios bíblicos');
   vista.replaceChildren(el('div', {className: 'ancho'}, el('h1', {textContent: 'Sugerencias'}),
-    el('p', {className: 'entrada', textContent: 'Errores, dudas o ideas para mejorar los estudios y la página.'}), f));
+    el('p', {className: 'entrada', textContent: 'Errores, dudas o ideas para mejorar los estudios y la página. Escribe a este correo:'}),
+    el('a', {className: 'correo', href: `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}`, textContent: CORREO}),
+    el('div', {className: 'util'}, el('a', {className: 'boton fuerte', href: `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}`, textContent: 'Escribir un correo'}),
+      el('button', {type: 'button', textContent: 'Copiar el correo', onclick: async () => { try { await navigator.clipboard.writeText(CORREO); Notas.avisar('Correo copiado.'); } catch { Notas.avisar('No se pudo copiar.'); } }})),
+    el('p', {className: 'menor', textContent: 'Si es un error, di en qué capítulo y versículo está.'})));
 }
 
 // ---------- Acerca de ----------
@@ -387,8 +358,8 @@ async function verModulo(id, sub) {
   };
   try {
     if (!$('css-' + id)) await new Promise((ok, mal) => document.head.append(
-      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=05e8784d3a`, onload: ok, onerror: mal})));
-    const m = await import(`./modulos/${id}/modulo.js?v=05e8784d3a`);
+      el('link', {id: 'css-' + id, rel: 'stylesheet', href: `modulos/${id}/estilo.css?v=7f7be7426e`, onload: ok, onerror: mal})));
+    const m = await import(`./modulos/${id}/modulo.js?v=7f7be7426e`);
     if (mio !== turno) return;
     raiz.replaceChildren();
     const f = await m.montar(raiz, ctx);
