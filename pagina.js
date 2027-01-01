@@ -14,6 +14,10 @@
     boton.title = t; boton.setAttribute('aria-label', t);
   };
   boton.onclick = cambiarTema;
+  const caja = document.createElement('div');
+  caja.className = 'util';
+  caja.append(botonCompartir(document.title.split(' | ')[0], location.pathname));
+  document.querySelector('.estudio .portada')?.append(caja);
   addEventListener('tema', rotular);
   rotular();
 }
