@@ -2,7 +2,7 @@
 // Escenas dibujadas (arte/escenas/): rotan en la portada y en la cabecera de cada libro, y acompañan a su capítulo. La lista está en escenas_lista.js.
 const Escenas = (() => {
   const de = id => ESCENAS[id] || [];
-  const ruta = (id, e) => `arte/escenas/${id}-${e[0]}${e[3] || ''}.webp?v=6d0ac3e116`;
+  const ruta = (id, e) => `arte/escenas/${id}-${e[0]}${e[3] || ''}.webp?v=8ec56df412`;
   const imagen = (id, e, props) => el('img', {src: ruta(id, e), alt: '', loading: 'lazy', decoding: 'async', onerror: ev => ev.target.closest('.escena-cap, .tarjeta, .mini')?.remove(), ...props});
   const mezclar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const vistos = {};  // cabecera que tocó la última vez, para no repetirla
