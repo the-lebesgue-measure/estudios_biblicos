@@ -53,7 +53,7 @@ const SinRed = (() => {
   }
 
   // ---------- Actualizar la aplicación instalada. Solo cambia lo guardado de la página: notas, leídos y planes están en localStorage y no se tocan.
-  const MIA = '913c2b2b26', BOTON = 'Actualizar la aplicación', pausa = ms => new Promise(ok => setTimeout(ok, ms));
+  const MIA = '7cb552a050', BOTON = 'Actualizar la aplicación', pausa = ms => new Promise(ok => setTimeout(ok, ms));
   let estado = '', hayNueva = false, mirado = 0;
   const rotulo = () => estado || (hayNueva ? 'Hay una versión nueva: actualizar' : BOTON);
   const decir = t => { estado = t; document.querySelectorAll('.actualizar').forEach(b => { b.textContent = rotulo(); b.classList.toggle('fuerte', hayNueva); }); };
