@@ -6,7 +6,7 @@
 const Voz = (() => {
   const s = self.speechSynthesis, RITMOS = [.8, 1, 1.2, 1.5, 1.8];
   const pref = (k, v) => { try { return v === undefined ? localStorage.getItem('voz-' + k) : localStorage.setItem('voz-' + k, v); } catch { return null; } };
-  let frases = [], i = 0, sonando = false, barra = null, turno = 0, pantalla = null, actual = null, audio = null, tiempos = null;
+  let frases = [], i = 0, sonando = false, barra = null, turno = 0, pantalla = null, actual = null, audio = null, tiempos = null, finales = null;
   const voces = () => (s?.getVoices() || []).filter(v => /^es\b/i.test(v.lang.replace('_', '-')));
   const elegida = () => voces().find(v => v.voiceURI === pref('cual')) || voces().find(v => v.default) || voces()[0];
 
@@ -20,6 +20,9 @@ const Voz = (() => {
     let t = c.textContent.replace(/\s+/g, ' ');
     // Si los versículos citados vienen escritos justo debajo, no hace falta leer también la referencia entre paréntesis.
     if (nodo.nextElementSibling?.matches('.cita')) t = t.replace(/\s*\((?:[1-4] )?\p{Lu}[\p{L} ]+ \d+:\d+[^()]*\)/gu, '');
+    return limpiar(t);
+  }
+  function limpiar(t) {
     return t
       .replace(/\b([ad])\. ?C\.(?=(\s+[A-ZÁÉÍÓÚÑ¿¡«]|\s*$)?)/g, (_, x, fin) => (x === 'a' ? 'antes' : 'después') + ' de Cristo' + (fin === undefined ? '' : '.'))
       .replace(/\b([1-4]) (?=(Samuel|Reyes|Crónicas|Macabeos|Enoc)\b)/g, (_, n) => ['', 'Primero', 'Segundo', 'Tercero', 'Cuarto'][n] + ' de ')
@@ -75,17 +78,53 @@ const Voz = (() => {
     // Están repartidas en tres repositorios, según la suma de las letras del capítulo. herramientas/voz/repartir.py hace la misma cuenta.
     const n = [...id].reduce((x, l) => x + l.charCodeAt(0), 0) % 3 + 1, u = `/estudios_biblicos_voz${n}/${id}-${await huella()}`;
     const t = await (await traer(u + '.json')).json(), a = await (await traer(u + '.webm')).blob();
-    return t.length === frases.length && {t, a};
+    return t.length === frases.length && {t, fin: t.slice(1), a};
+  }
+  // «Palabra por palabra» no tiene grabación propia: suena la del estudio, solo en los trozos donde lee los versículos.
+  // html es el estudio; versos, [[elemento, texto]]. Deja en frases un trozo por versículo y frase, y devuelve cuándo empieza y acaba cada uno.
+  const letras = t => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  async function delEstudio(id, html, versos) {
+    preparar(el('article', {innerHTML: html}));
+    const todas = frases, g = await buscarGrabacion(id).catch(() => null), trozos = [], t = [], fin = [], acaba = [];
+    const lisos = versos.map(v => letras(limpiar(v[1].replace(/\s+/g, ' '))));
+    let v = 0, van = 0;
+    for (const [k, [n, texto]] of todas.entries()) {
+      if (!n.matches('.rv') || v >= lisos.length) continue;
+      // En algunas cartas, la última frase sigue después del último versículo.
+      const queda = lisos.slice(v).join('').slice(van), suena = letras(texto);
+      if (!queda.startsWith(suena) && !suena.startsWith(queda)) continue;
+      const desde = g?.t[k], hasta = g ? g.t[k + 1] ?? desde + 30 : 0;
+      for (let i = 0; i < texto.length;) {
+        // Una frase grabada puede llevar varios versículos: se corta donde acaba cada uno.
+        let j = i;
+        while (j < texto.length && van < lisos[v].length) van += letras(texto[j++]).length;
+        while (j < texto.length && !/[\p{L}\p{N}¿¡]/u.test(texto[j])) j++;
+        trozos.push([versos[v][0], texto.slice(i, j).trim()]);
+        t.push(desde + (hasta - desde) * i / texto.length);
+        fin.push(desde + (hasta - desde) * j / texto.length);
+        acaba.push(j >= texto.length);
+        if (van >= lisos[v].length) { v++; van = 0; if (v === lisos.length) break; }
+        i = j;
+      }
+    }
+    const entero = v === lisos.length;
+    frases = entero ? trozos : versos.flatMap(([n, x]) => partir(limpiar(x)).map(f => [n, f]));
+    // Cada párrafo grabado acaba en un silencio de 0,8 segundos: ahí se salta al siguiente trozo.
+    return entero && g ? {t, fin: fin.map((x, k) => t[k + 1] - x < .1 || !acaba[k] ? x : x - .45), a: g.a} : null;
   }
   function ponerAudio(g, titulo) {
     tiempos = g.t;
+    finales = g.fin;
     audio = new Audio(URL.createObjectURL(g.a));
     audio.preservesPitch = true;
     audio.ontimeupdate = () => {
       if (!sonando || !conGrabada()) return;
-      let j = i;
-      while (j < tiempos.length - 1 && tiempos[j + 1] <= audio.currentTime + .05) j++;
-      if (j !== i) { i = j; if (frases[i][0] !== actual) marcar(frases[i][0]); pintar(); }
+      const antes = i;
+      while (audio.currentTime + .05 >= (finales[i] ?? Infinity)) {
+        if (i === frases.length - 1) return parar();
+        if (tiempos[++i] - audio.currentTime > .2) audio.currentTime = tiempos[i];
+      }
+      if (i !== antes) { if (frases[i][0] !== actual) marcar(frases[i][0]); pintar(); }
     };
     audio.onended = () => conGrabada() && parar();
     // El sistema también puede pararla: una llamada, los auriculares.
@@ -99,7 +138,7 @@ const Voz = (() => {
   function soltarAudio() {
     if (!audio) return;
     const a = audio;
-    audio = tiempos = null;
+    audio = tiempos = finales = null;
     a.onpause = a.onended = a.ontimeupdate = null;
     a.pause();
     URL.revokeObjectURL(a.src);
@@ -113,7 +152,7 @@ const Voz = (() => {
     pintar();
     audio.playbackRate = +pref('ritmo') || 1;
     // Al seguir tras una pausa continúa donde iba; al saltar, desde el principio de la frase.
-    if (audio.currentTime < tiempos[i] || audio.currentTime >= (tiempos[i + 1] ?? Infinity)) audio.currentTime = tiempos[i];
+    if (audio.currentTime < tiempos[i] || audio.currentTime >= (finales[i] ?? Infinity)) audio.currentTime = tiempos[i];
     audio.play().catch(e => { if (mio !== turno || e.name === 'AbortError') return; console.error(e); pausar(); avisar('Toca «Seguir» para escuchar.'); });
   }
 
@@ -162,11 +201,14 @@ const Voz = (() => {
     barra.querySelector('.play').textContent = sonando ? 'Pausa' : 'Seguir';
     barra.querySelector('.hecho').style.transform = `scaleX(${frases.length ? i / frases.length : 0})`;
   }
-  async function abrir(art, titulo, id) {
+  // versos: en «Palabra por palabra», devuelve [[elemento, texto]] y el estudio de ese capítulo.
+  async function abrir(art, titulo, id, versos) {
     parar();
-    preparar(art);
+    const mio = ++turno;
+    let g;
+    if (versos) { const [v, html] = await versos(); if (mio !== turno) return; g = await delEstudio(id, html, v); }
+    else { preparar(art); if (frases.length) g = await buscarGrabacion(id).catch(() => null); }
     if (!frases.length) return;
-    const mio = ++turno, g = await buscarGrabacion(id).catch(() => null);
     if (mio !== turno || !art.isConnected) return;
     if (g) ponerAudio(g, titulo);
     else if (s) {
@@ -195,16 +237,18 @@ const Voz = (() => {
     i = 0;
     leer();
   }
-  function boton(art, titulo, id) {
-    const b = el('button', {type: 'button', className: 'escuchar', textContent: 'Escuchar', onclick: async () => {
+  function boton(art, titulo, id, versos) {
+    const rotulo = versos ? 'Escuchar en español' : 'Escuchar', b = el('button', {type: 'button', className: 'escuchar', textContent: rotulo, onclick: async () => {
       b.disabled = true;
       b.textContent = 'Abriendo…';
-      try { await abrir(art, titulo, id); } finally { b.disabled = false; b.textContent = 'Escuchar'; }
+      try { await abrir(art, titulo, id, versos); } finally { b.disabled = false; b.textContent = rotulo; }
     }});
     return b;
   }
   addEventListener('pagehide', () => s?.cancel());
   // Para grabar: las mismas frases que se leen, y su huella.
   const guion = async art => { preparar(art); const r = {huella: await huella(), frases: frases.map(f => f[1]), parrafo: frases.map((f, n) => f[0] !== frases[n + 1]?.[0])}; frases = []; return r; };
-  return {boton, parar, guion};
+  // Para comprobar: cuántos trozos salen y si cubren todos los versículos.
+  const prueba = async (id, html, versos) => { const g = await delEstudio(id, html, versos), r = {trozos: frases, g}; frases = []; return r; };
+  return {boton, parar, guion, prueba};
 })();
