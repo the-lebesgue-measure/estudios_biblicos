@@ -15,3 +15,6 @@
 /* Cuánto se ha leído de un libro */
 .hecho-libro{height:4px;width:min(100%,150px);margin-top:12px;border-radius:2px;background:var(--linea);overflow:hidden}.hecho-libro i{display:block;height:100%;background:var(--vino);transform-origin:0 50%}
 .numeros .aqui{border:2px solid var(--vino)}.ancho>.seguir{margin:-10px 0 14px}
+/* Tamaño de toda la aplicación, en el menú (tamano.js). Sus botones y los de la barra no encogen del todo, para poder tocarlos siempre. */
+#menu .tamano{display:flex;align-items:center;gap:8px;margin:16px 0 0;color:var(--suave);font:15px/1.4 var(--letra)}.tamano span{margin-right:auto!important}
+#menu .tamano button{width:calc(52px/min(1,var(--app,1)));min-height:calc(44px/min(1,var(--app,1)));border-radius:calc(22px/min(1,var(--app,1)))}
